@@ -502,10 +502,14 @@ input:focus-visible {
 }
 
 /* ------------------------------------------------------------------
-   Opening title card. The intro is the one sequence allowed to run
-   past 800ms. It is all CSS keyframes: line 0-300ms, sheet lands by
-   700ms, wordmark wipes 700-1000ms, tagline fades, buttons rise by
-   1300ms. Buttons become tappable at 900ms in Opening.tsx.
+   Opening title card, "the overcharge reveal". The intro is the one
+   sequence allowed to run past 800ms. It is CSS keyframes plus a JS
+   count-up: line 0-300ms, bill sheet lands 80-680ms, red pen circles
+   the printed total 720-1180ms, overcharge counts 1150-1750ms, stamp
+   slams 1760-1930ms with a card shake at 1880ms, wordmark wipes
+   1980-2300ms, tagline fades 2170ms, buttons rise by 2700ms. Buttons
+   become tappable at 2400ms in Opening.tsx and the card auto-leaves
+   at 4000ms.
    ------------------------------------------------------------------ */
 
 .intro {
@@ -548,7 +552,7 @@ input:focus-visible {
 .intro-wordmark {
   width: fit-content;
   max-width: 100%;
-  margin-top: 1.75rem;
+  margin-top: 1.35rem;
   overflow: hidden;
 }
 
@@ -556,7 +560,7 @@ input:focus-visible {
   display: inline-flex;
   align-items: baseline;
   gap: 0.55rem;
-  animation: intro-wipe 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 700ms both;
+  animation: intro-wipe 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 1980ms both;
   will-change: transform;
 }
 
@@ -581,19 +585,104 @@ input:focus-visible {
 
 .intro-tagline {
   margin-top: 0.15rem;
-  font-family: var(--font-urdu), "Noto Nastaliq Urdu", serif;
-  font-size: 19px;
-  line-height: 1.9;
+  font-family: var(--font-inter), Inter, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
   color: rgba(250, 246, 239, 0.72);
-  text-align: left;
-  animation: intro-tagline-in 300ms ease-out 850ms both;
+  animation: intro-tagline-in 260ms ease-out 2170ms both;
   will-change: opacity;
 }
 
+.intro-tagline:lang(ur) {
+  font-family: var(--font-urdu), "Noto Nastaliq Urdu", serif;
+  font-size: 19px;
+  line-height: 1.9;
+  text-align: right;
+}
+
 .intro-sheet {
-  margin-top: 2rem;
+  position: relative;
+  margin-top: 1.25rem;
   transform-origin: 50% 100%;
-  animation: intro-sheet-land 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 100ms both;
+  animation: intro-sheet-land 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+  will-change: transform, opacity, filter;
+}
+
+/* The card shakes when the stamp lands. Kept on the inner frame so the
+   land animation and the shake never fight over one transform. */
+.intro-frame {
+  animation: card-shake 180ms ease-out 1880ms both;
+}
+
+/* Red pen circle drawn around the printed total. */
+.intro-circle {
+  position: absolute;
+  right: 3.5%;
+  bottom: 3%;
+  z-index: 3;
+  width: 46%;
+  height: 18%;
+  overflow: visible;
+  pointer-events: none;
+  transform: rotate(-1.5deg);
+  stroke: var(--red);
+  stroke-width: 2px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: intro-circle-draw 460ms cubic-bezier(0.3, 0.7, 0.3, 1) 720ms both;
+}
+
+/* The overcharge count sits in the middle of the bill, then hands over
+   to the stamp. Base state is hidden so the quick fade never shows it. */
+.intro-count {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  padding: 1rem;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  animation: intro-count 760ms ease-out 1120ms both;
+  will-change: opacity, transform;
+}
+
+.intro-count::before {
+  content: "";
+  position: absolute;
+  inset: 24% 13%;
+  z-index: -1;
+  border: 1px dashed rgba(18, 35, 58, 0.22);
+  background: rgba(250, 246, 239, 0.93);
+}
+
+.intro-count-number {
+  font-family: var(--font-inter), Inter, Arial, sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--red);
+}
+
+.intro-stamp {
+  position: absolute;
+  right: -5%;
+  bottom: 14%;
+  z-index: 5;
+  width: 42%;
+  pointer-events: none;
+}
+
+.intro-stamp-anim {
+  transform-origin: 55% 55%;
+  animation: stamp-land 170ms cubic-bezier(0.2, 0.78, 0.25, 1) 1760ms both;
   will-change: transform, opacity, filter;
 }
 
@@ -601,8 +690,8 @@ input:focus-visible {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
-  margin-top: 1.5rem;
-  animation: intro-btn-rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 780ms both;
+  margin-top: 1.35rem;
+  animation: intro-btn-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 2280ms both;
   will-change: transform, opacity;
 }
 
@@ -637,11 +726,15 @@ input:focus-visible {
   color: rgba(250, 246, 239, 0.85);
 }
 
-/* Later visits in the same tab: no staged motion, only the 150ms fade. */
+/* Later visits in the same tab: show the finished card, only the 150ms fade. */
 .intro-quick .intro-line,
+.intro-quick .intro-sheet,
+.intro-quick .intro-frame,
+.intro-quick .intro-circle,
+.intro-quick .intro-count,
+.intro-quick .intro-stamp-anim,
 .intro-quick .intro-wordmark-inner,
 .intro-quick .intro-tagline,
-.intro-quick .intro-sheet,
 .intro-quick .intro-actions {
   animation: none !important;
 }
@@ -653,9 +746,13 @@ html[data-intro-seen] .intro {
 }
 
 html[data-intro-seen] .intro .intro-line,
+html[data-intro-seen] .intro .intro-sheet,
+html[data-intro-seen] .intro .intro-frame,
+html[data-intro-seen] .intro .intro-circle,
+html[data-intro-seen] .intro .intro-count,
+html[data-intro-seen] .intro .intro-stamp-anim,
 html[data-intro-seen] .intro .intro-wordmark-inner,
 html[data-intro-seen] .intro .intro-tagline,
-html[data-intro-seen] .intro .intro-sheet,
 html[data-intro-seen] .intro .intro-actions {
   animation: none !important;
 }
@@ -700,6 +797,34 @@ html[data-intro-seen] .intro .intro-actions {
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes intro-circle-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes intro-count {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  86% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
   }
 }
 

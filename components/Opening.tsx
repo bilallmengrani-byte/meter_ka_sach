@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import BillSheet from "@/components/BillSheet";
+import Stamp from "@/components/Stamp";
+import { formatNumber } from "@/lib/format";
 import type { Dictionary, Lang } from "@/lib/i18n";
 
 type Props = {
@@ -12,10 +14,15 @@ type Props = {
 };
 
 const INTRO_KEY = "mks-intro-seen";
-const TAGLINE = "بل کی جانچ، سچ کے ساتھ";
-const BUTTONS_READY_MS = 900;
-const AUTO_LEAVE_MS = 1450;
+const BUTTONS_READY_MS = 2400;
+const AUTO_LEAVE_MS = 4000;
 const FADE_MS = 160;
+
+/** The sample overcharge the opening title card reveals. Decoration only. */
+const PREVIEW_OVERCHARGE = 1840;
+const PREVIEW_TOTAL = 15143;
+const COUNT_DELAY_MS = 1150;
+const COUNT_DURATION_MS = 600;
 
 function CameraIcon({ className = "" }: { className?: string }) {
   return (
@@ -56,8 +63,10 @@ function GalleryIcon({ className = "" }: { className?: string }) {
 }
 
 /**
- * The opening title card: ink navy, a red line, the bill sheet landing,
- * the wordmark wipe and two camera buttons. CSS keyframes do the motion.
+ * The opening title card, "the overcharge reveal": the bill sheet lands, a
+ * red pen circles the printed total, the overcharge counts up, the stamp
+ * slams and the card shakes, then the wordmark wipes in and the camera
+ * buttons rise. CSS keyframes do the motion; the count runs in JS.
  * Tap anywhere to skip. Later visits in the same tab only fade in 150ms.
  */
 export default function Opening({ lang, t, onFile, onFinish }: Props) {
@@ -66,12 +75,14 @@ export default function Opening({ lang, t, onFile, onFinish }: Props) {
   const [quick, setQuick] = useState(false);
   const [buttonsReady, setButtonsReady] = useState(false);
   const [invalid, setInvalid] = useState(false);
+  const [count, setCount] = useState(0);
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const timers = useRef<number[]>([]);
   const finished = useRef(false);
   const leavingRef = useRef(false);
   const pickerOpen = useRef(false);
+  const seenRef = useRef(false);
 
   const endNow = useCallback(() => {
     if (finished.current) return;
@@ -104,6 +115,7 @@ export default function Opening({ lang, t, onFile, onFinish }: Props) {
     } catch {
       // Treat storage errors as a first visit.
     }
+    seenRef.current = seen;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (reduced) {
@@ -130,6 +142,30 @@ export default function Opening({ lang, t, onFile, onFinish }: Props) {
     // The intro runs once on mount. Do not restart it on a language change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [endNow, leave]);
+
+  // The count-up digits. Runs once, timed to the CSS sequence.
+  useEffect(() => {
+    if (seenRef.current) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    let frame = 0;
+    const startTimer = window.setTimeout(() => {
+      const start = performance.now();
+      const tick = (now: number) => {
+        const progress = Math.min(1, (now - start) / COUNT_DURATION_MS);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setCount(Math.round(PREVIEW_OVERCHARGE * eased));
+        if (progress < 1) frame = window.requestAnimationFrame(tick);
+      };
+      frame = window.requestAnimationFrame(tick);
+    }, COUNT_DELAY_MS);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -202,22 +238,10 @@ export default function Opening({ lang, t, onFile, onFinish }: Props) {
       <div className="intro-inner">
         <span className="intro-line" aria-hidden="true" />
 
-        <div className="intro-wordmark">
-          <div className="intro-wordmark-inner">
-            <span className="intro-wordmark-text" aria-label={t.common.wordmark}>
-              Meter Ka Sach
-            </span>
-            <span className="intro-wordmark-dot" aria-hidden="true" />
-          </div>
-        </div>
-        <p lang="ur" dir="rtl" className="intro-tagline">
-          {TAGLINE}
-        </p>
-
         <div className="intro-sheet" aria-hidden="true">
           <BillSheet>
             <div className="p-4">
-              <div className="relative aspect-[4/3.5] w-full border border-dashed border-ink/30 bg-paper/35 px-4 py-3.5">
+              <div className="intro-frame relative aspect-[4/3.9] w-full border border-dashed border-ink/30 bg-paper/35 px-4 py-3.5">
                 <span
                   aria-hidden="true"
                   className="absolute -left-px -top-px h-3.5 w-3.5 border-l-2 border-t-2 border-red"
@@ -249,7 +273,7 @@ export default function Opening({ lang, t, onFile, onFinish }: Props) {
                     </div>
 
                     <div className="mt-4 space-y-2">
-                      {[86, 68, 78, 54].map((width, index) => (
+                      {[86, 68, 78].map((width, index) => (
                         <div key={index} className="flex items-center justify-between gap-3">
                           <div
                             className={`h-[3px] ${index === 0 ? "bg-ink/15" : "bg-ink/10"}`}
@@ -261,10 +285,55 @@ export default function Opening({ lang, t, onFile, onFinish }: Props) {
                     </div>
                   </div>
 
-                  <div>
-                    <div className="flex items-center justify-between gap-3 border-t border-dotted border-ink/20 pt-2.5">
-                      <div className="h-[4px] w-20 bg-ink/20" />
-                      <div className="h-[4px] w-14 bg-red/40" />
+                  <div className="flex items-center justify-between gap-3 border-t border-dotted border-ink/20 pt-2.5">
+                    <div className="h-[4px] w-16 bg-ink/20" />
+                    <span className="tnum text-[13px] font-bold leading-none text-ink sm:text-[15px]">
+                      Rs {formatNumber(PREVIEW_TOTAL)}
+                    </span>
+                  </div>
+                </div>
+
+                <svg
+                  className="intro-circle"
+                  viewBox="0 0 100 36"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <ellipse
+                    cx="50"
+                    cy="18"
+                    rx="47"
+                    ry="13"
+                    pathLength={1}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
+
+                <div className="intro-count">
+                  <p
+                    lang={lang}
+                    className={
+                      isUr
+                        ? "font-urdu text-[13px] leading-[1.9] text-red"
+                        : "text-[11px] font-bold uppercase tracking-[0.12em] text-red"
+                    }
+                  >
+                    {t.verdict.overchargedLabel}
+                  </p>
+                  <p className="intro-count-number tnum">
+                    Rs {formatNumber(count)}
+                  </p>
+                </div>
+
+                <div className="intro-stamp">
+                  <div className="intro-stamp-anim">
+                    <div className="stamp-rotor">
+                      <Stamp
+                        overcharged
+                        amountLabel={`₨ ${formatNumber(PREVIEW_OVERCHARGE)}`}
+                        topText={t.verdict.stampOver}
+                        bottomText={t.verdict.stampOverBottom}
+                      />
                     </div>
                   </div>
                 </div>
@@ -272,6 +341,18 @@ export default function Opening({ lang, t, onFile, onFinish }: Props) {
             </div>
           </BillSheet>
         </div>
+
+        <div className="intro-wordmark">
+          <div className="intro-wordmark-inner">
+            <span className="intro-wordmark-text" aria-label={t.common.wordmark}>
+              Meter Ka Sach
+            </span>
+            <span className="intro-wordmark-dot" aria-hidden="true" />
+          </div>
+        </div>
+        <p lang={lang} dir={isUr ? "rtl" : "ltr"} className="intro-tagline">
+          {t.common.tagline}
+        </p>
 
         <div className="intro-actions">
           <button

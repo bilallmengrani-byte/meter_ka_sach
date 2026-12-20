@@ -6,6 +6,7 @@ export const LANG_STORAGE_KEY = "mks-lang";
 const en = {
   common: {
     wordmark: "Meter Ka Sach",
+    tagline: "The bill's maths, checked honestly.",
     urdu: "اردو",
     english: "English",
     switchToUrdu: "Switch to Urdu",
@@ -123,6 +124,7 @@ export type Dictionary = typeof en;
 const ur: Dictionary = {
   common: {
     wordmark: "Meter Ka Sach",
+    tagline: "بل کی جانچ، سچ کے ساتھ",
     urdu: "اردو",
     english: "English",
     switchToUrdu: "اردو میں دیکھیں",
