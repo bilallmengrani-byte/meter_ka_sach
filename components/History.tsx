@@ -29,9 +29,9 @@ export default function History({ lang, t, entries, onOpen, onClear }: Props) {
   const isUr = lang === "ur";
 
   return (
-    <section className="mx-auto mt-2 w-full max-w-[430px] px-1 pb-2">
+    <section className="mx-auto mt-2 w-full max-w-[430px] px-1 pb-2 lg:max-w-[1040px]">
       <BillSheet>
-        <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-5">
+        <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-5 lg:px-6 lg:pt-5">
           <div>
             <h2 className="eyebrow">{t.history.title}</h2>
             <p
@@ -54,7 +54,7 @@ export default function History({ lang, t, entries, onOpen, onClear }: Props) {
           </button>
         </div>
 
-        <ul className="mt-3 border-t border-dotted border-ink/20 px-4 sm:px-5">
+        <ul className="mt-3 border-t border-dotted border-ink/20 px-4 sm:px-5 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:px-6">
           {entries.map((entry) => {
             const result = auditBill(entry.bill);
             const overcharged = !result.allPassed;

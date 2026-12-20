@@ -140,6 +140,26 @@ body {
   text-align: right;
 }
 
+/* Landing headline (camera screen on desktop). */
+.hero-title {
+  font-family: var(--font-inter), Inter, Arial, sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.hero-title-ur {
+  font-family: var(--font-urdu), "Noto Nastaliq Urdu", serif;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.9;
+  color: var(--ink);
+  direction: rtl;
+  text-align: right;
+}
+
 @media (min-width: 640px) {
   .page-title {
     font-size: 38px;
@@ -147,6 +167,25 @@ body {
 
   .page-title-ur {
     font-size: 34px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-title {
+    font-size: 44px;
+  }
+
+  .page-title-ur {
+    font-size: 39px;
+  }
+
+  .hero-title {
+    font-size: 58px;
+  }
+
+  .hero-title-ur {
+    font-size: 48px;
+    line-height: 1.85;
   }
 }
 
@@ -287,6 +326,20 @@ input:focus-visible {
 @media (min-width: 640px) {
   .stamp-slot {
     width: 136px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .stamp-slot {
+    width: 164px;
+  }
+
+  .verdict-amount {
+    font-size: 104px;
+  }
+
+  .verdict-rs {
+    font-size: 32px;
   }
 }
 
@@ -575,7 +628,7 @@ input:focus-visible {
    slams 1760-1930ms with a card shake at 1880ms, wordmark wipes
    1980-2300ms, tagline fades 2170ms, buttons rise by 2700ms. Buttons
    become tappable at 2400ms in Opening.tsx and the card auto-leaves
-   at 4000ms.
+   at 4200ms (3000ms when motion is reduced, with a static card).
    ------------------------------------------------------------------ */
 
 .intro {
@@ -792,35 +845,75 @@ input:focus-visible {
   color: rgba(250, 246, 239, 0.85);
 }
 
-/* Later visits in the same tab: show the finished card, only the 150ms fade. */
-.intro-quick .intro-line,
-.intro-quick .intro-sheet,
-.intro-quick .intro-frame,
-.intro-quick .intro-circle,
-.intro-quick .intro-count,
-.intro-quick .intro-stamp-anim,
-.intro-quick .intro-wordmark-inner,
-.intro-quick .intro-tagline,
-.intro-quick .intro-actions {
-  animation: none !important;
-}
+/* Desktop: the copy sits left and the bill scene right, filling the screen. */
+@media (min-width: 1024px) {
+  .intro {
+    padding: 3rem 2.5rem;
+  }
 
-/* The head script sets this before first paint on later visits. */
-html[data-intro-seen] .intro {
-  animation: intro-fade-out 150ms ease-out both;
-  pointer-events: none;
-}
+  .intro-inner {
+    display: grid;
+    max-width: 1080px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+    grid-template-rows: auto auto;
+    column-gap: 4.5rem;
+    row-gap: 2.25rem;
+    align-items: center;
+  }
 
-html[data-intro-seen] .intro .intro-line,
-html[data-intro-seen] .intro .intro-sheet,
-html[data-intro-seen] .intro .intro-frame,
-html[data-intro-seen] .intro .intro-circle,
-html[data-intro-seen] .intro .intro-count,
-html[data-intro-seen] .intro .intro-stamp-anim,
-html[data-intro-seen] .intro .intro-wordmark-inner,
-html[data-intro-seen] .intro .intro-tagline,
-html[data-intro-seen] .intro .intro-actions {
-  animation: none !important;
+  .intro-line {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .intro-sheet {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0;
+  }
+
+  .intro-copy {
+    grid-column: 1;
+    grid-row: 2;
+    min-width: 0;
+  }
+
+  .intro-wordmark {
+    margin-top: 0;
+  }
+
+  .intro-wordmark-text {
+    font-size: 68px;
+  }
+
+  .intro-wordmark-dot {
+    width: 10px;
+    height: 10px;
+    transform: translateY(-4px);
+  }
+
+  .intro-tagline {
+    margin-top: 0.5rem;
+    font-size: 18px;
+  }
+
+  .intro-tagline:lang(ur) {
+    font-size: 24px;
+  }
+
+  .intro-actions {
+    margin-top: 2rem;
+    max-width: 380px;
+  }
+
+  .intro-btn {
+    min-height: 54px;
+    font-size: 15px;
+  }
+
+  .intro-count-number {
+    font-size: 52px;
+  }
 }
 
 @keyframes intro-line-draw {
@@ -918,10 +1011,6 @@ html[data-intro-seen] .intro .intro-actions {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro {
-    display: none !important;
-  }
-
   *,
   *::before,
   *::after {

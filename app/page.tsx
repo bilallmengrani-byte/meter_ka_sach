@@ -227,7 +227,7 @@ export default function Home() {
       {showIntro ? (
         <Opening lang={lang} t={t} onFile={handleFile} onFinish={finishIntro} />
       ) : null}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1000px] flex-1 flex-col px-4 pb-12 pt-5 sm:px-6 sm:pt-7">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1120px] flex-1 flex-col px-4 pb-12 pt-5 sm:px-6 sm:pt-7 lg:px-8 lg:pt-8">
         <header className="flex items-center justify-between gap-4">
           <div className="flex items-baseline gap-2" aria-label={t.common.wordmark}>
             <span className="text-[19px] font-bold leading-none tracking-[-0.03em] text-ink">

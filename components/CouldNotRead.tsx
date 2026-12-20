@@ -251,10 +251,10 @@ export default function CouldNotRead({
   }
 
   return (
-    <section className="fade-150 w-full flex-1 py-5 sm:py-8">
-      <div className="mx-auto w-full max-w-[720px]">
+    <section className="fade-150 w-full flex-1 py-5 sm:py-8 lg:py-9">
+      <div className="mx-auto w-full max-w-[720px] lg:max-w-[920px]">
         <BillSheet>
-          <div className="px-5 pt-5 sm:px-8 sm:pt-7">
+          <div className="px-5 pt-5 sm:px-8 sm:pt-7 lg:px-10 lg:pt-8">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <p className="eyebrow flex items-center gap-2">
@@ -295,7 +295,7 @@ export default function CouldNotRead({
           </div>
 
           <form onSubmit={handleSubmit} noValidate>
-            <div className="mt-4 border-t border-dotted border-ink/20 px-5 py-5 sm:px-8 sm:py-6">
+            <div className="mt-4 border-t border-dotted border-ink/20 px-5 py-5 sm:px-8 sm:py-6 lg:px-10 lg:py-7">
               <h2 className="eyebrow">{t.error.readKicker}</h2>
               <p
                 lang={lang}

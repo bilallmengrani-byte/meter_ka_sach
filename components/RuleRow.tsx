@@ -95,8 +95,8 @@ export default function RuleRow({
               lang={lang}
               className={
                 isUr
-                  ? "urdu block flex-1 text-right text-[14px] font-medium leading-[1.85] text-ink sm:text-[15px]"
-                  : "block flex-1 text-[13.5px] font-medium leading-[1.45] text-ink sm:text-[14.5px]"
+                  ? "urdu block flex-1 text-right text-[14px] font-medium leading-[1.85] text-ink sm:text-[15px] lg:text-[15.5px]"
+                  : "block flex-1 text-[13.5px] font-medium leading-[1.45] text-ink sm:text-[14.5px] lg:text-[15px]"
               }
             >
               {title}
@@ -105,7 +105,7 @@ export default function RuleRow({
 
           <span
             className={`mt-1 flex flex-col gap-[3px] pl-[26px] sm:flex-row sm:flex-wrap sm:gap-x-4 sm:gap-y-1 ${
-              isUr ? "text-[12px] leading-[1.9]" : "text-[11.5px] leading-[1.45] sm:text-[12px]"
+              isUr ? "text-[12px] leading-[1.9] lg:text-[13px]" : "text-[11.5px] leading-[1.45] sm:text-[12px] lg:text-[13px]"
             }`}
           >
             <span className="text-grey">

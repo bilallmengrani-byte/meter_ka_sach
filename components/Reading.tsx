@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import BillSheet from "@/components/BillSheet";
 import { formatNumber, formatRate, formatRs } from "@/lib/format";
 import type { Dictionary, Lang } from "@/lib/i18n";
@@ -245,10 +246,10 @@ export default function Reading({
 
   return (
     <section
-      className={`w-full flex-1 py-5 sm:py-8 ${firstRun ? "screen-enter" : "fade-150"}`}
+      className={`w-full flex-1 py-5 sm:py-8 lg:py-10 ${firstRun ? "screen-enter" : "fade-150"}`}
       aria-busy="true"
     >
-      <div className="mx-auto w-full max-w-[860px]">
+      <div className="mx-auto w-full max-w-[860px] lg:max-w-[1120px]">
         <BillSheet>
           <div className="px-5 pt-5 sm:px-8 sm:pt-7">
             <p className="eyebrow flex items-center gap-2">
@@ -272,9 +273,9 @@ export default function Reading({
           </div>
 
           <div className="mt-4 border-t border-dotted border-ink/20 px-5 py-5 sm:px-8 sm:py-6">
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(132px,0.8fr)] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_260px] sm:gap-10">
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(132px,0.8fr)] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_260px] sm:gap-10 lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] lg:gap-14">
           <div className="flex justify-center sm:justify-start">
-            <div className="photo-tilt relative w-full max-w-[176px] border border-ink/10 bg-white p-1.5 shadow-paper sm:max-w-[330px] sm:p-2">
+            <div className="photo-tilt relative w-full max-w-[176px] border border-ink/10 bg-white p-1.5 shadow-paper sm:max-w-[330px] sm:p-2 lg:max-w-[420px]">
               <div ref={imageBoxRef} className="relative overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -376,56 +377,59 @@ export default function Reading({
         </BillSheet>
       </div>
 
-      {peelItems.length > 0 ? (
-        <div className="peel-layer" aria-hidden="true">
-          {peelItems.map((item) => (
-            <span
-              key={`line-${item.index}`}
-              className="peel-line"
-              style={
-                {
-                  "--sx": `${item.startX}px`,
-                  "--sy": `${item.startY}px`,
-                  "--len": `${item.length}px`,
-                  "--angle": `${item.angle}deg`,
-                  "--delay": `${item.delay}ms`,
-                } as PeelStyle
-              }
-            />
-          ))}
-          {peelItems.map((item) => (
-            <span
-              key={`chip-${item.index}`}
-              className="peel-chip"
-              style={
-                {
-                  "--sx": `${item.startX}px`,
-                  "--sy": `${item.startY}px`,
-                  "--dx": `${item.dx}px`,
-                  "--dy": `${item.dy}px`,
-                  "--mx": `${item.mx}px`,
-                  "--my": `${item.my}px`,
-                  "--delay": `${item.delay}ms`,
-                } as PeelStyle
-              }
-            >
-              <span
-                lang={lang}
-                className={
-                  isUr
-                    ? "font-urdu text-[10.5px] leading-[1.6] text-ink/65"
-                    : "text-[8.5px] font-bold uppercase tracking-[0.12em] text-ink/55"
-                }
-              >
-                {item.label}
-              </span>
-              <span className="tnum font-sans text-[11px] font-semibold leading-none text-ink sm:text-[12px]">
-                {item.value}
-              </span>
-            </span>
-          ))}
-        </div>
-      ) : null}
+      {peelItems.length > 0
+        ? createPortal(
+            <div className="peel-layer" aria-hidden="true">
+              {peelItems.map((item) => (
+                <span
+                  key={`line-${item.index}`}
+                  className="peel-line"
+                  style={
+                    {
+                      "--sx": `${item.startX}px`,
+                      "--sy": `${item.startY}px`,
+                      "--len": `${item.length}px`,
+                      "--angle": `${item.angle}deg`,
+                      "--delay": `${item.delay}ms`,
+                    } as PeelStyle
+                  }
+                />
+              ))}
+              {peelItems.map((item) => (
+                <span
+                  key={`chip-${item.index}`}
+                  className="peel-chip"
+                  style={
+                    {
+                      "--sx": `${item.startX}px`,
+                      "--sy": `${item.startY}px`,
+                      "--dx": `${item.dx}px`,
+                      "--dy": `${item.dy}px`,
+                      "--mx": `${item.mx}px`,
+                      "--my": `${item.my}px`,
+                      "--delay": `${item.delay}ms`,
+                    } as PeelStyle
+                  }
+                >
+                  <span
+                    lang={lang}
+                    className={
+                      isUr
+                        ? "font-urdu text-[10.5px] leading-[1.6] text-ink/65"
+                        : "text-[8.5px] font-bold uppercase tracking-[0.12em] text-ink/55"
+                    }
+                  >
+                    {item.label}
+                  </span>
+                  <span className="tnum font-sans text-[11px] font-semibold leading-none text-ink sm:text-[12px]">
+                    {item.value}
+                  </span>
+                </span>
+              ))}
+            </div>,
+            document.body,
+          )
+        : null}
     </section>
   );
 }

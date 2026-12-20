@@ -203,10 +203,10 @@ export default function Complaint({ lang, t, bill, audit, onReset }: Props) {
   const noticeFailed = notice === "copyFailed" || notice === "cardFailed";
 
   return (
-    <section className="fade-150 w-full flex-1 py-5 sm:py-8">
-      <div className="mx-auto w-full max-w-[700px]">
+    <section className="fade-150 w-full flex-1 py-5 sm:py-8 lg:py-9">
+      <div className="mx-auto w-full max-w-[700px] lg:max-w-[920px]">
         <BillSheet>
-          <div className="px-5 pt-5 sm:px-8 sm:pt-7">
+          <div className="px-5 pt-5 sm:px-8 sm:pt-7 lg:px-10 lg:pt-8">
             <p className="eyebrow flex items-center gap-2">
               <span aria-hidden="true" className="inline-block h-[6px] w-[6px] bg-red" />
               {t.complaint.kicker}
@@ -229,7 +229,7 @@ export default function Complaint({ lang, t, bill, audit, onReset }: Props) {
             </p>
           </div>
 
-          <div className="mt-4 border-t border-dotted border-ink/20 px-5 py-5 sm:px-8 sm:py-7">
+          <div className="mt-4 border-t border-dotted border-ink/20 px-5 py-5 sm:px-8 sm:py-7 lg:px-10 lg:py-8">
             <div className="mb-5 border-b border-dotted border-ink/20 pb-5">
               <p className="eyebrow flex items-center gap-2">
                 {t.complaint.detailsTitle}
@@ -325,8 +325,8 @@ export default function Complaint({ lang, t, bill, audit, onReset }: Props) {
                 dir={isUr ? "rtl" : "ltr"}
                 className={
                   isUr
-                    ? "urdu select-text text-right text-[16px] leading-[2.05] text-ink sm:text-[17px]"
-                    : "select-text text-[15px] leading-[1.72] text-ink sm:text-[16.5px]"
+                    ? "urdu select-text text-right text-[16px] leading-[2.05] text-ink sm:text-[17px] lg:text-[18px]"
+                    : "select-text text-[15px] leading-[1.72] text-ink sm:text-[16.5px] lg:text-[17.5px]"
                 }
               >
                 {text}
@@ -334,14 +334,14 @@ export default function Complaint({ lang, t, bill, audit, onReset }: Props) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-dotted border-ink/20 px-5 py-3 text-[11px] text-grey sm:px-8">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-dotted border-ink/20 px-5 py-3 text-[11px] text-grey sm:px-8 lg:px-10">
             <span className="tnum">{bill.meter_no}</span>
             <span aria-hidden="true" className="h-3 w-px bg-ink/15" />
             <span className="tnum">{formatRs(audit.overcharge)}</span>
           </div>
         </BillSheet>
 
-        <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           <a
             href={waHref}
             target="_blank"
@@ -359,7 +359,7 @@ export default function Complaint({ lang, t, bill, audit, onReset }: Props) {
               {copied ? t.complaint.copied : t.complaint.copy}
             </span>
           </button>
-          <a href={mailtoHref} className="btn btn-secondary px-4 sm:col-span-2">
+          <a href={mailtoHref} className="btn btn-secondary px-4 sm:col-span-2 lg:col-span-1">
             <MailIcon />
             <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>
               {t.complaint.email}
@@ -369,7 +369,7 @@ export default function Complaint({ lang, t, bill, audit, onReset }: Props) {
             type="button"
             onClick={handleDownload}
             disabled={cardBusy}
-            className="btn btn-secondary px-4 sm:col-span-2"
+            className="btn btn-secondary px-4 sm:col-span-2 lg:col-span-3"
           >
             <DownloadIcon />
             <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>

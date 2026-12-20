@@ -194,13 +194,13 @@ export default function Verdict({
   }
 
   return (
-    <section className={`w-full flex-1 py-4 sm:py-7 ${firstRun ? "screen-enter" : "fade-150"}`}>
-      <div className="mx-auto w-full max-w-[860px]">
+    <section className={`w-full flex-1 py-4 sm:py-7 lg:py-9 ${firstRun ? "screen-enter" : "fade-150"}`}>
+      <div className="mx-auto w-full max-w-[860px] lg:max-w-[1080px]">
         <BillSheet
           className={`verdict-card relative ${shouldDrop ? "verdict-shake" : ""}`}
         >
           {/* Verdict head */}
-          <div className="px-5 pt-5 sm:px-8 sm:pt-7">
+          <div className="px-5 pt-5 sm:px-8 sm:pt-7 lg:px-10 lg:pt-8">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 sm:gap-x-6">
               <p className="eyebrow col-start-1 row-start-1 flex items-center gap-2 self-start">
                 <span
@@ -235,8 +235,8 @@ export default function Verdict({
                 dir="ltr"
                 className="col-span-2 row-start-2 mt-3 flex items-baseline gap-2 whitespace-nowrap font-sans leading-none sm:col-span-1 sm:col-start-1 sm:row-start-2 sm:mt-4"
               >
-                <span className="text-rs font-semibold text-grey">Rs</span>
-                <span className={`text-display tnum font-bold ${colorClass}`}>
+                <span className="text-rs verdict-rs font-semibold text-grey">Rs</span>
+                <span className={`text-display verdict-amount tnum font-bold ${colorClass}`}>
                   {formatNumber(shownAmount)}
                 </span>
               </div>
@@ -323,11 +323,11 @@ export default function Verdict({
           </div>
 
           {/* Bill photo + rule rows */}
-          <div className="border-t border-dotted border-ink/20 px-5 py-5 sm:px-8 sm:py-6">
-            <div className="grid gap-5 lg:grid-cols-[196px_minmax(0,1fr)] lg:gap-7">
+          <div className="border-t border-dotted border-ink/20 px-5 py-5 sm:px-8 sm:py-6 lg:px-10 lg:py-7">
+            <div className="grid gap-5 lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-9">
               <aside className="flex flex-col items-center lg:items-start">
                 {photoUrl ? (
-                  <figure className="w-[154px] sm:w-[188px]">
+                  <figure className="w-[154px] sm:w-[188px] lg:w-[232px]">
                     <div
                       ref={photoRef}
                       className="relative bg-white p-1.5 shadow-paper ring-1 ring-ink/10"
@@ -362,7 +362,7 @@ export default function Verdict({
                     </figcaption>
                   </figure>
                 ) : (
-                  <div className="flex w-[154px] flex-col items-center justify-center border border-dashed border-ink/20 bg-paper/60 px-4 py-9 text-center text-grey sm:w-[188px]">
+                  <div className="flex w-[154px] flex-col items-center justify-center border border-dashed border-ink/20 bg-paper/60 px-4 py-9 text-center text-grey sm:w-[188px] lg:w-[232px]">
                     <span className="font-urdu text-lg leading-[1.9]">بل</span>
                     <span className="mt-1 text-[10px] uppercase tracking-[0.16em]">
                       {t.verdict.photoCaption}

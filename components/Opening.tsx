@@ -13,9 +13,9 @@ type Props = {
   onFinish: () => void;
 };
 
-const INTRO_KEY = "mks-intro-seen";
 const BUTTONS_READY_MS = 2400;
-const AUTO_LEAVE_MS = 4000;
+const AUTO_LEAVE_MS = 4200;
+const REDUCED_LEAVE_MS = 3000;
 const FADE_MS = 160;
 
 /** The sample overcharge the opening title card reveals. Decoration only. */
@@ -67,12 +67,14 @@ function GalleryIcon({ className = "" }: { className?: string }) {
  * red pen circles the printed total, the overcharge counts up, the stamp
  * slams and the card shakes, then the wordmark wipes in and the camera
  * buttons rise. CSS keyframes do the motion; the count runs in JS.
- * Tap anywhere to skip. Later visits in the same tab only fade in 150ms.
+ * Tap anywhere to skip. The sequence plays on every fresh page load and
+ * starts only once the tab is visible with fonts ready. With reduced
+ * motion the same card appears calm (150ms fades) instead of being skipped.
  */
 export default function Opening({ lang, t, onFile, onFinish }: Props) {
   const isUr = lang === "ur";
   const [leaving, setLeaving] = useState(false);
-  const [quick, setQuick] = useState(false);
+  const [started, setStarted] = useState(false);
   const [buttonsReady, setButtonsReady] = useState(false);
   const [invalid, setInvalid] = useState(false);
   const [count, setCount] = useState(0);
@@ -82,16 +84,10 @@ export default function Opening({ lang, t, onFile, onFinish }: Props) {
   const finished = useRef(false);
   const leavingRef = useRef(false);
   const pickerOpen = useRef(false);
-  const seenRef = useRef(false);
 
   const endNow = useCallback(() => {
     if (finished.current) return;
     finished.current = true;
-    try {
-      window.sessionStorage.setItem(INTRO_KEY, "1");
-    } catch {
-      // Private browsing can block storage. The intro still works once.
-    }
     onFinish();
   }, [onFinish]);
 
@@ -108,44 +104,52 @@ export default function Opening({ lang, t, onFile, onFinish }: Props) {
     timers.current = [];
   }
 
+  // Start the sequence only when the tab is visible and the fonts are
+  // ready, so loading in a background tab never eats the opening.
   useEffect(() => {
-    let seen = false;
-    try {
-      seen = window.sessionStorage.getItem(INTRO_KEY) === "1";
-    } catch {
-      // Treat storage errors as a first visit.
+    let alive = true;
+    const begin = () => {
+      if (alive) setStarted(true);
+    };
+    const whenVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      document.removeEventListener("visibilitychange", whenVisible);
+      document.fonts.ready.then(begin, begin);
+    };
+    if (document.visibilityState === "visible") {
+      whenVisible();
+    } else {
+      document.addEventListener("visibilitychange", whenVisible);
     }
-    seenRef.current = seen;
+    return () => {
+      alive = false;
+      document.removeEventListener("visibilitychange", whenVisible);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!started) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (reduced) {
-      endNow();
-      return clearTimers;
+      setButtonsReady(true);
+    } else {
+      const readyTimer = window.setTimeout(() => setButtonsReady(true), BUTTONS_READY_MS);
+      timers.current.push(readyTimer);
     }
 
-    if (seen) {
-      // Later visits in this tab: show the finished card and fade it out.
-      leavingRef.current = true;
-      setQuick(true);
-      setLeaving(true);
-      const timer = window.setTimeout(endNow, FADE_MS + 10);
-      timers.current.push(timer);
-      return clearTimers;
-    }
-
-    const readyTimer = window.setTimeout(() => setButtonsReady(true), BUTTONS_READY_MS);
     const leaveTimer = window.setTimeout(() => {
       if (!pickerOpen.current) leave();
-    }, AUTO_LEAVE_MS);
-    timers.current.push(readyTimer, leaveTimer);
+    }, reduced ? REDUCED_LEAVE_MS : AUTO_LEAVE_MS);
+    timers.current.push(leaveTimer);
     return clearTimers;
-    // The intro runs once on mount. Do not restart it on a language change.
+    // The intro runs once per page load. Do not restart it on a language change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [endNow, leave]);
+  }, [started, leave]);
 
   // The count-up digits. Runs once, timed to the CSS sequence.
   useEffect(() => {
-    if (seenRef.current) return;
+    if (!started) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
@@ -165,7 +169,7 @@ export default function Opening({ lang, t, onFile, onFinish }: Props) {
       window.clearTimeout(startTimer);
       window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [started]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -231,12 +235,13 @@ export default function Opening({ lang, t, onFile, onFinish }: Props) {
 
   return (
     <div
-      className={`intro ${quick ? "intro-quick" : ""} ${leaving ? "intro-leave" : ""}`}
+      className={`intro ${leaving ? "intro-leave" : ""}`}
       onClick={leave}
       role="presentation"
     >
-      <div className="intro-inner">
-        <span className="intro-line" aria-hidden="true" />
+      {started ? (
+        <div className="intro-inner">
+          <span className="intro-line" aria-hidden="true" />
 
         <div className="intro-sheet" aria-hidden="true">
           <BillSheet>
@@ -342,59 +347,62 @@ export default function Opening({ lang, t, onFile, onFinish }: Props) {
           </BillSheet>
         </div>
 
-        <div className="intro-wordmark">
-          <div className="intro-wordmark-inner">
-            <span className="intro-wordmark-text" aria-label={t.common.wordmark}>
-              Meter Ka Sach
-            </span>
-            <span className="intro-wordmark-dot" aria-hidden="true" />
+        <div className="intro-copy">
+          <div className="intro-wordmark">
+            <div className="intro-wordmark-inner">
+              <span className="intro-wordmark-text" aria-label={t.common.wordmark}>
+                Meter Ka Sach
+              </span>
+              <span className="intro-wordmark-dot" aria-hidden="true" />
+            </div>
           </div>
-        </div>
-        <p lang={lang} dir={isUr ? "rtl" : "ltr"} className="intro-tagline">
-          {t.common.tagline}
-        </p>
-
-        <div className="intro-actions">
-          <button
-            type="button"
-            className={`btn intro-btn intro-btn-primary px-3 ${
-              buttonsReady ? "pointer-events-auto" : "pointer-events-none"
-            }`}
-            onClick={(event) => openPicker("camera", event)}
-            tabIndex={buttonsReady ? 0 : -1}
-            aria-disabled={!buttonsReady}
-          >
-            <CameraIcon className="h-[19px] w-[19px] shrink-0" />
-            <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>
-              {t.camera.camera}
-            </span>
-          </button>
-          <button
-            type="button"
-            className={`btn intro-btn intro-btn-secondary px-3 ${
-              buttonsReady ? "pointer-events-auto" : "pointer-events-none"
-            }`}
-            onClick={(event) => openPicker("gallery", event)}
-            tabIndex={buttonsReady ? 0 : -1}
-            aria-disabled={!buttonsReady}
-          >
-            <GalleryIcon className="h-[19px] w-[19px] shrink-0" />
-            <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>
-              {t.camera.gallery}
-            </span>
-          </button>
-        </div>
-
-        {invalid ? (
-          <p
-            role="alert"
-            lang={lang}
-            className={`intro-error ${isUr ? "font-urdu leading-[1.9]" : ""}`}
-          >
-            {t.camera.invalidImage}
+          <p lang={lang} dir={isUr ? "rtl" : "ltr"} className="intro-tagline">
+            {t.common.tagline}
           </p>
-        ) : null}
+
+          <div className="intro-actions">
+            <button
+              type="button"
+              className={`btn intro-btn intro-btn-primary px-3 ${
+                buttonsReady ? "pointer-events-auto" : "pointer-events-none"
+              }`}
+              onClick={(event) => openPicker("camera", event)}
+              tabIndex={buttonsReady ? 0 : -1}
+              aria-disabled={!buttonsReady}
+            >
+              <CameraIcon className="h-[19px] w-[19px] shrink-0" />
+              <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>
+                {t.camera.camera}
+              </span>
+            </button>
+            <button
+              type="button"
+              className={`btn intro-btn intro-btn-secondary px-3 ${
+                buttonsReady ? "pointer-events-auto" : "pointer-events-none"
+              }`}
+              onClick={(event) => openPicker("gallery", event)}
+              tabIndex={buttonsReady ? 0 : -1}
+              aria-disabled={!buttonsReady}
+            >
+              <GalleryIcon className="h-[19px] w-[19px] shrink-0" />
+              <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>
+                {t.camera.gallery}
+              </span>
+            </button>
+          </div>
+
+          {invalid ? (
+            <p
+              role="alert"
+              lang={lang}
+              className={`intro-error ${isUr ? "font-urdu leading-[1.9]" : ""}`}
+            >
+              {t.camera.invalidImage}
+            </p>
+          ) : null}
+        </div>
       </div>
+      ) : null}
 
       <input
         ref={cameraRef}
