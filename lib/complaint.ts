@@ -1,5 +1,5 @@
 import type { AuditResult } from "./audit";
-import { formatNumber, formatRate } from "./format";
+import { formatNumber, formatRate } from "./format.ts";
 import type { Lang } from "./i18n";
 import type { BillDocument } from "./schema";
 

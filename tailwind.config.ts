@@ -13,7 +13,7 @@ const config: Config = {
         ink: "#12233A",
         red: "#C4342B",
         green: "#1F7A5C",
-        grey: "#8A8F98",
+        grey: "#67707C",
         rule: "#E4DCCB",
       },
       fontFamily: {

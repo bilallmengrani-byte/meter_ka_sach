@@ -26,7 +26,7 @@ type Props = {
 type Notice = "copied" | "copyFailed" | "cardDone" | "cardFailed" | null;
 
 const inputClass =
-  "mt-1.5 block min-h-[44px] w-full rounded-[3px] border border-ink/15 bg-white/50 px-3 text-[14px] font-medium text-ink outline-none transition-colors duration-150 placeholder:text-ink/25 focus:border-ink/55 focus:bg-white";
+  "mt-1.5 block min-h-[44px] w-full rounded-[3px] border border-ink/15 bg-white/50 px-3 text-[14px] font-medium text-ink outline-none transition-colors duration-150 placeholder:text-ink/45 focus:border-ink/55 focus:bg-white";
 
 function loadConsumerDetails(): ConsumerDetails {
   try {

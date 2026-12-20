@@ -7,7 +7,7 @@
   --ink: #12233a;
   --red: #c4342b;
   --green: #1f7a5c;
-  --grey: #8a8f98;
+  --grey: #67707c;
   --rule: #e4dccb;
 }
 
@@ -204,7 +204,8 @@ button {
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 2px solid var(--red);
   outline-offset: 3px;
 }

@@ -16,9 +16,26 @@ const urdu = Noto_Nastaliq_Urdu({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://meter-ka-sach.vercel.app"),
+  applicationName: "Meter Ka Sach",
   title: "Meter Ka Sach — Check your electricity bill",
   description:
     "Photograph your Pakistani electricity bill. We check the maths, prove any overcharge, and write the complaint.",
+  openGraph: {
+    title: "Meter Ka Sach — Check your electricity bill",
+    description:
+      "Photograph your Pakistani electricity bill. We check the maths, prove any overcharge, and write the complaint.",
+    url: "/",
+    siteName: "Meter Ka Sach",
+    type: "website",
+    locale: "ur_PK",
+  },
+  twitter: {
+    card: "summary",
+    title: "Meter Ka Sach — Check your electricity bill",
+    description:
+      "Photograph your Pakistani electricity bill. We check the maths, prove any overcharge, and write the complaint.",
+  },
 };
 
 export const viewport: Viewport = {

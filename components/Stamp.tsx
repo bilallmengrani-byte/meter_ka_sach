@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 type Props = {
   overcharged: boolean;
   amountLabel: string; // e.g. "₨ 1,840"
@@ -13,6 +15,11 @@ type Props = {
  * public/stamp.svg is the standalone copy of this same face.
  */
 export default function Stamp({ overcharged, amountLabel, topText, bottomText }: Props) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const roughId = `ks-stamp-rough-${uid}`;
+  const gapsId = `ks-stamp-gaps-${uid}`;
+  const topId = `ks-stamp-top-${uid}`;
+  const bottomId = `ks-stamp-bottom-${uid}`;
   const color = overcharged ? "var(--red)" : "var(--green)";
   const amountSize =
     amountLabel.length <= 3 ? 40 : amountLabel.length <= 5 ? 35 : amountLabel.length <= 7 ? 31 : amountLabel.length <= 9 ? 26 : 22;
@@ -26,7 +33,7 @@ export default function Stamp({ overcharged, amountLabel, topText, bottomText }:
       style={{ color }}
     >
       <defs>
-        <filter id="ks-stamp-rough" x="-8%" y="-8%" width="116%" height="116%">
+        <filter id={roughId} x="-8%" y="-8%" width="116%" height="116%">
           <feTurbulence
             type="fractalNoise"
             baseFrequency="0.86"
@@ -43,7 +50,7 @@ export default function Stamp({ overcharged, amountLabel, topText, bottomText }:
           />
         </filter>
 
-        <mask id="ks-stamp-gaps" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
+        <mask id={gapsId} maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
           <rect width="240" height="240" fill="#ffffff" />
           <g fill="#000000">
             <circle cx="29" cy="97" r="2.5" />
@@ -76,17 +83,17 @@ export default function Stamp({ overcharged, amountLabel, topText, bottomText }:
           </g>
         </mask>
 
-        <path id="ks-stamp-top" d="M 38 120 A 82 82 0 0 1 202 120" fill="none" />
+        <path id={topId} d="M 38 120 A 82 82 0 0 1 202 120" fill="none" />
         <path
-          id="ks-stamp-bottom"
+          id={bottomId}
           d="M 49.6 169.3 A 86 86 0 0 0 190.4 169.3"
           fill="none"
         />
       </defs>
 
       <g
-        filter="url(#ks-stamp-rough)"
-        mask="url(#ks-stamp-gaps)"
+        filter={`url(#${roughId})`}
+        mask={`url(#${gapsId})`}
         fill="none"
         stroke="currentColor"
       >
@@ -100,7 +107,7 @@ export default function Stamp({ overcharged, amountLabel, topText, bottomText }:
             fontSize="23"
             letterSpacing="2.1"
           >
-            <textPath href="#ks-stamp-top" startOffset="50%">
+            <textPath href={`#${topId}`} startOffset="50%">
               {topText}
             </textPath>
           </text>

@@ -1,6 +1,7 @@
 import type { AuditResult } from "./audit";
 import { formatNumber, formatRate, formatRs } from "./format";
 import { fill, type Dictionary, type Lang } from "./i18n";
+import { ruleDetailText } from "./ruleText";
 import type { BillDocument } from "./schema";
 
 /**
@@ -17,7 +18,7 @@ const COLOR = {
   ink: "#12233A",
   red: "#C4342B",
   green: "#1F7A5C",
-  grey: "#8A8F98",
+  grey: "#67707C",
   rule: "#E4DCCB",
 };
 
@@ -303,9 +304,16 @@ export async function buildShareCardBlob({
   ctx.fillStyle = COLOR.red;
   ctx.fillRect(M + wordmarkWidth + 14, 93, 9, 9);
   ctx.fillStyle = COLOR.grey;
-  ctx.font = `700 19px ${inter}`;
   ctx.textAlign = "right";
-  ctx.fillText("MATHS CHECK", W - M, 104);
+  if (isUr) {
+    ctx.font = `700 26px ${urdu}`;
+    ctx.direction = "rtl";
+    ctx.fillText(t.verdict.kicker, W - M, 108);
+    ctx.direction = "ltr";
+  } else {
+    ctx.font = `700 19px ${inter}`;
+    ctx.fillText(t.verdict.kicker.toUpperCase(), W - M, 104);
+  }
   horizontalRule(ctx, 148, "rgba(18,35,58,0.3)");
 
   // Kicker.
@@ -456,9 +464,28 @@ export async function buildShareCardBlob({
 
   if (failed.length === 0) {
     ctx.fillStyle = COLOR.green;
-    ctx.font = `700 34px ${inter}`;
-    ctx.textAlign = "left";
-    ctx.fillText(t.verdict.sentenceCorrect, M, 1030);
+    if (isUr) {
+      ctx.font = `600 34px ${urdu}`;
+      ctx.direction = "rtl";
+      ctx.textAlign = "right";
+      const lines = wrapText(ctx, t.verdict.sentenceCorrect, W - 2 * M, 2);
+      let y = 1024;
+      for (const line of lines) {
+        ctx.fillText(line, W - M, y);
+        y += 66;
+      }
+      ctx.direction = "ltr";
+      ctx.textAlign = "left";
+    } else {
+      ctx.font = `700 34px ${inter}`;
+      ctx.textAlign = "left";
+      const lines = wrapText(ctx, t.verdict.sentenceCorrect, W - 2 * M, 2);
+      let y = 1030;
+      for (const line of lines) {
+        ctx.fillText(line, M, y);
+        y += 50;
+      }
+    }
   } else {
     let top = 974;
     for (const { rule, index } of failed.slice(0, 2)) {
@@ -484,12 +511,29 @@ export async function buildShareCardBlob({
       ctx.textAlign = "left";
       ctx.fillText(String(index + 1).padStart(2, "0"), M, top + 24);
 
-      const evidence = `Bill: ${rule.billSays}   ·   Correct: ${rule.correctSays}   ·   Difference: ${formatRs(rule.difference)}`;
-      const evidenceSize = fitFontSize(ctx, evidence, W - 2 * M, 24, 16, 500, inter);
-      ctx.fillStyle = "rgba(18,35,58,0.66)";
-      ctx.font = `500 ${evidenceSize}px ${inter}`;
-      ctx.fillText(evidence, M, top + 74);
-      top += isUr ? 104 : 96;
+      if (isUr) {
+        const detail = ruleDetailText(rule.detail, lang);
+        // Isolate the Latin values so the maths keeps its left-to-right order
+        // inside the right-to-left line.
+        const evidence = `${t.verdict.bill} ${detail.billSays}   ·   ${t.verdict.correct} \u2066${detail.correctSays}\u2069   ·   ${t.verdict.difference} \u2066${formatRs(rule.difference)}\u2069`;
+        const evidenceSize = fitFontSize(ctx, evidence, W - 2 * M, 24, 15, 500, urdu);
+        ctx.fillStyle = "rgba(18,35,58,0.72)";
+        ctx.font = `500 ${evidenceSize}px ${urdu}`;
+        ctx.direction = "rtl";
+        ctx.textAlign = "right";
+        ctx.fillText(evidence, W - M, top + 78);
+        ctx.direction = "ltr";
+        ctx.textAlign = "left";
+        top += 106;
+      } else {
+        const evidence = `Bill: ${rule.billSays}   ·   Correct: ${rule.correctSays}   ·   Difference: ${formatRs(rule.difference)}`;
+        const evidenceSize = fitFontSize(ctx, evidence, W - 2 * M, 24, 16, 500, inter);
+        ctx.fillStyle = "rgba(18,35,58,0.72)";
+        ctx.font = `500 ${evidenceSize}px ${inter}`;
+        ctx.textAlign = "left";
+        ctx.fillText(evidence, M, top + 74);
+        top += 96;
+      }
     }
     if (failed.length > 2) {
       ctx.fillStyle = COLOR.grey;

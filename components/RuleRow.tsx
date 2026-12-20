@@ -88,7 +88,7 @@ export default function RuleRow({
 
         <span className="min-w-0 flex-1">
           <span className="flex items-start gap-2">
-            <span className="tnum mt-[4px] w-[20px] shrink-0 text-[11px] font-bold leading-[1.4] tracking-[0.08em] text-ink/35">
+            <span className="tnum mt-[4px] w-[20px] shrink-0 text-[11px] font-bold leading-[1.4] tracking-[0.08em] text-ink/65">
               {String(index + 1).padStart(2, "0")}
             </span>
             <span
@@ -128,7 +128,7 @@ export default function RuleRow({
             </span>
             <span
               className={`whitespace-nowrap ${isUr ? "font-urdu " : ""}${
-                rule.passed ? "text-ink/40" : "font-semibold text-red"
+                rule.passed ? "text-grey" : "font-semibold text-red"
               }`}
             >
               <span className={detailLabel}>{labels.difference}</span>

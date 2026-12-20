@@ -8,7 +8,9 @@ Urdu is the default language. English is one tap away.
 
 | Opening | Verdict |
 | --- | --- |
-| ![Opening screen](screenshots/redesign-p2-live-intro-ur.png) | ![Verdict screen](screenshots/redesign-p1-live-verdict-ur.png) |
+| ![Opening screen](screenshots/final-open-ur.png) | ![Verdict screen](screenshots/final-verdict-ur.png) |
+| **Complaint** | **Share card** |
+| ![Complaint screen](screenshots/final-complaint-ur.png) | ![Share card](screenshots/final-share-card-ur.png) |
 
 ## What it does
 
@@ -16,7 +18,8 @@ Urdu is the default language. English is one tap away.
 2. **Read the bill.** The server sends the photo to Gemini first. If Gemini fails, is unsure, or has no key, the server tries Groq. A schema check (zod) validates the result. If the read is still weak, the user can correct the figures by hand.
 3. **Check the maths.** Six rules run in plain TypeScript, with no AI. Each failed rule shows the billed value, the correct value, and the difference in rupees.
 4. **Show the verdict.** The verdict shows the overcharge and corrected total. The user can tap a rule to see the matching place on the bill.
-5. **Write the complaint.** The app builds a polite complaint in Urdu or English. The user can copy it, share it on WhatsApp, or download a share card.
+5. **Write the complaint.** The app builds a polite complaint in Urdu or English. Optional name, reference number, and company details can be added and are saved on the device only. The user can copy it, share it on WhatsApp, email it, or download a 1080 × 1350 share card drawn on a canvas.
+6. **Keep a short history.** The last 12 checks (figures only, no photos) are kept in the browser under "My checks" and can be reopened or cleared.
 
 ### The six rules
 
@@ -57,6 +60,18 @@ Open [http://localhost:3000](http://localhost:3000).
 
 With no keys, the reading service reports that it is not set up. The user can still type the bill figures by hand and check them.
 
+### Testing without real keys
+
+`test/mock-ai.mjs` is a local stand-in for Gemini and Groq. Start it on port 4010, then point the app at it:
+
+```bash
+node test/mock-ai.mjs &
+GEMINI_API_BASE=http://127.0.0.1:4010 GROQ_API_BASE=http://127.0.0.1:4010 \
+GEMINI_API_KEY=mock GROQ_API_KEY=mock npm run dev
+```
+
+The mock reads its mode from `/tmp/mks-mock-mode.txt` on every request (`gemini_retry`, `gemini_correct`, `both_fail`, `low_then_groq`, `both_low`, `fallback`, `fallback_retry`, `retry_fail`).
+
 ## Environment variables
 
 See `.env.example`.
@@ -79,28 +94,33 @@ Keys stay on the server. Do not put keys in client code or commit `.env.local`.
 | `npm run dev` | Start the development server on port 3000. |
 | `npm run build` | Build the production app. |
 | `npm run start` | Start the production server. |
-| `npm run test:audit` | Run the audit tests: six sample bills and edge cases. |
+| `npm run test:audit` | Run the audit tests: six sample bills, edge cases, rule wording, and complaint text. |
 
 ## Project structure
 
 ```text
 app/
   api/read/route.ts   Bill reading endpoint: Gemini first, Groq fallback
+  icon.svg            Favicon
   globals.css         Theme, paper sheet, opening keyframes, screen styles
-  layout.tsx          Fonts, metadata, pre-paint intro script
+  layout.tsx          Fonts, metadata, Open Graph and Twitter tags
   page.tsx            Screen flow: camera → reading → verdict / error → complaint
 components/           Opening, Camera, Reading, Verdict, RuleRow, Complaint,
-                      CouldNotRead, BillSheet, LanguageToggle
+                      CouldNotRead, History, BillSheet, LanguageToggle, Stamp
 lib/
   audit.ts            The six rules and overcharge calculation
   schema.ts           zod bill schema and response types
   prompt.ts           Reader prompt and JSON schema
   image.ts            Browser image resize and JPEG encoding
+  ruleText.ts         Urdu and English "Bill says / Correct" wording
   complaint.ts        Urdu and English complaint text
+  history.ts          Device-local check history
+  shareCard.ts        Canvas share card (1080 × 1350)
   i18n.ts             Urdu and English UI text
   format.ts           Number and rate formatting
+  usePrefersReducedMotion.ts  Reduced-motion media query hook
 test/
-  audit.test.ts       Audit tests
+  audit.test.ts       Audit, rule wording, and complaint tests
   bills/              Sample bill photos
   mock-ai.mjs         Local mock server for Gemini and Groq
 ```
@@ -117,10 +137,11 @@ Allowed image types are JPEG, PNG, and WebP. The response is either a valid bill
 
 ## Design and motion notes
 
-- The palette is paper, ink navy, red, green, and grey.
+- The palette is paper, ink navy, red, green, and grey (all text meets WCAG AA contrast).
 - Motion uses only transform, opacity, and filter, and ends in 800ms or less, except the opening sequence.
-- With reduced motion enabled, the opening skips straight to the camera.
-- The opening plays once per tab. Later visits in the same tab show a short fade.
+- The opening sequence plays on every fresh page load and starts only once the tab is visible and the fonts are ready. Tap, Escape, or Enter skips it.
+- With reduced motion enabled, the opening shows the same card calm (150ms fades) and leaves after 3 seconds.
+- The camera and result screens use two-column layouts on desktop (1024px and wider).
 - No particle background, gradient blobs, or glassmorphism.
 
 ## Limitations

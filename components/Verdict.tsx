@@ -202,13 +202,13 @@ export default function Verdict({
           {/* Verdict head */}
           <div className="px-5 pt-5 sm:px-8 sm:pt-7 lg:px-10 lg:pt-8">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 sm:gap-x-6">
-              <p className="eyebrow col-start-1 row-start-1 flex items-center gap-2 self-start">
+              <h1 className="eyebrow col-start-1 row-start-1 flex items-center gap-2 self-start">
                 <span
                   aria-hidden="true"
                   className={`inline-block h-[6px] w-[6px] ${overcharged ? "bg-red" : "bg-green"}`}
                 />
                 {t.verdict.kicker}
-              </p>
+              </h1>
 
               {/* The stamp has its own grid area. On small screens it sits in
                   the kicker row, so it can never cover the amount. */}

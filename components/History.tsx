@@ -46,7 +46,7 @@ export default function History({ lang, t, entries, onOpen, onClear }: Props) {
           <button
             type="button"
             onClick={onClear}
-            className="shrink-0 px-1 py-1 text-[11.5px] font-semibold text-ink/55 underline decoration-ink/25 underline-offset-[4px] transition-colors duration-150 hover:text-ink"
+            className="shrink-0 px-1 py-1 text-[11.5px] font-semibold text-ink/70 underline decoration-ink/30 underline-offset-[4px] transition-colors duration-150 hover:text-ink"
           >
             <span lang={lang} className={isUr ? "font-urdu text-[12px] leading-[1.8]" : ""}>
               {t.history.clear}

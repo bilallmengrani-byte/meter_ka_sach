@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { auditBill } from "../lib/audit.ts";
+import { buildComplaint, EMPTY_CONSUMER_DETAILS } from "../lib/complaint.ts";
+import { ruleDetailText } from "../lib/ruleText.ts";
 import type { BillDocument } from "../lib/schema.ts";
 
 /**
@@ -362,6 +364,86 @@ check("overcharge is capped at the bill total", () => {
   assert.equal(capped.overcharge, 5000);
   assert.equal(capped.correctTotal, 0);
   assert.ok(capped.overcharge <= capped.rules.reduce((sum, rule) => sum + rule.difference, 0));
+});
+
+console.log("\nRule wording and complaint checks\n---------------------------------");
+
+const energyBill = errorBills[0].bill;
+const energyAudit = auditBill(energyBill);
+const gstAudit = auditBill(errorBills[1].bill);
+
+check("English rule detail text matches the audit output byte for byte", () => {
+  for (const rule of energyAudit.rules) {
+    assert.deepEqual(ruleDetailText(rule.detail, "en"), {
+      billSays: rule.billSays,
+      correctSays: rule.correctSays,
+    });
+  }
+  assert.deepEqual(ruleDetailText(energyAudit.rules[1].detail, "en"), {
+    billSays: "Energy charge Rs 12,240",
+    correctSays: "320 × Rs 32.5 = Rs 10,400",
+  });
+  assert.deepEqual(ruleDetailText(gstAudit.rules[2].detail, "en"), {
+    billSays: "GST Rs 3,500",
+    correctSays: "18% of Rs 14,000 = Rs 2,520",
+  });
+});
+
+check("Urdu rule detail text is translated", () => {
+  assert.deepEqual(ruleDetailText(energyAudit.rules[1].detail, "ur"), {
+    billSays: "توانائی کا چارج Rs 12,240",
+    correctSays: "320 × Rs 32.5 = Rs 10,400",
+  });
+  assert.deepEqual(ruleDetailText(gstAudit.rules[2].detail, "ur"), {
+    billSays: "جی ایس ٹی Rs 3,500",
+    correctSays: "Rs 14,000 کا 18% = Rs 2,520",
+  });
+});
+
+const defaultEnComplaint =
+  "I am a consumer of your electricity distribution company. My meter number is 14-2287-9031. For the bill of January 2026, the bill shows Rs 15,143 against 320 units. By the notified slab of Rs 32.50 per unit, the payable amount should be Rs 13,303. The difference is Rs 1,840 because the energy charge does not match units multiplied by the slab rate. I request a correction and a revised bill.";
+
+check("English complaint text is unchanged with empty details", () => {
+  assert.equal(
+    buildComplaint({ bill: energyBill, audit: energyAudit, lang: "en" }),
+    defaultEnComplaint,
+  );
+  assert.equal(
+    buildComplaint({
+      bill: energyBill,
+      audit: energyAudit,
+      lang: "en",
+      details: EMPTY_CONSUMER_DETAILS,
+    }),
+    defaultEnComplaint,
+  );
+});
+
+check("English complaint includes consumer details when given", () => {
+  const text = buildComplaint({
+    bill: energyBill,
+    audit: energyAudit,
+    lang: "en",
+    details: { name: "Bilal Mengrani", reference: "14-2287-9031", company: "IESCO" },
+  });
+  assert.ok(
+    text.startsWith(
+      "My name is Bilal Mengrani. I am a consumer of IESCO. My consumer number is 14-2287-9031. My meter number is 14-2287-9031.",
+    ),
+  );
+});
+
+check("Urdu complaint uses Urdu text and includes details", () => {
+  const text = buildComplaint({
+    bill: energyBill,
+    audit: energyAudit,
+    lang: "ur",
+    details: { name: "بلال", reference: "", company: "LESCO" },
+  });
+  assert.ok(text.startsWith("میرا نام بلال ہے۔ میں LESCO کا صارف ہوں۔ میرا میٹر نمبر 14-2287-9031 ہے۔"));
+  assert.ok(text.includes("توانائی کا چارج یونٹس ضرب سلیب ریٹ کے مطابق نہیں ہے"));
+  assert.ok(text.includes("درخواست ہے کہ تصحیح کر کے نیا بل جاری کیا جائے۔"));
+  assert.ok(!/[^\u0000-\u024F\u0600-\u06FF\u200C\u200D\u060C\u06D4\s×—0-9.,]/u.test(text));
 });
 
 console.log(`\nAll ${checks} audit checks passed.`);

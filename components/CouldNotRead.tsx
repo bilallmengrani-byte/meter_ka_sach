@@ -88,7 +88,7 @@ function makeDraft(initial: BillDocument | null): Draft {
 }
 
 const inputClass =
-  "mt-1.5 block min-h-[44px] w-full rounded-[3px] border border-ink/15 bg-white/50 px-3 text-[14px] font-medium text-ink outline-none transition-colors duration-150 placeholder:text-ink/25 focus:border-ink/55 focus:bg-white";
+  "mt-1.5 block min-h-[44px] w-full rounded-[3px] border border-ink/15 bg-white/50 px-3 text-[14px] font-medium text-ink outline-none transition-colors duration-150 placeholder:text-ink/45 focus:border-ink/55 focus:bg-white";
 
 export default function CouldNotRead({
   lang,
@@ -146,6 +146,7 @@ export default function CouldNotRead({
   }
 
   function addItem() {
+    if (items.length >= 40) return;
     setItems((current) => [
       ...current,
       { id: nextItemId.current++, label: "", amount: "" },
@@ -191,7 +192,7 @@ export default function CouldNotRead({
         amountRaw: item.amount.trim(),
       }))
       .filter((item) => item.label !== "" || item.amountRaw !== "");
-    if (cleanedItems.length === 0) {
+    if (cleanedItems.length === 0 || cleanedItems.length > 40) {
       setError(true);
       return;
     }
@@ -241,6 +242,7 @@ export default function CouldNotRead({
           inputMode="decimal"
           autoComplete="off"
           spellCheck={false}
+          maxLength={18}
           dir="ltr"
           value={draft[key]}
           onChange={(event) => setField(key, event.target.value)}
@@ -265,7 +267,7 @@ export default function CouldNotRead({
                   lang={lang}
                   className={isUr ? "page-title-ur mt-1" : "page-title mt-2"}
                 >
-                  {t.error.title}
+                  {code === "low_confidence" ? t.error.lowTitle : t.error.title}
                 </h1>
                 <p
                   lang={lang}
@@ -275,7 +277,7 @@ export default function CouldNotRead({
                       : "mt-2 max-w-[480px] text-[14.5px] leading-[1.55] text-ink/70 sm:text-[16px]"
                   }
                 >
-                  {t.error.body}
+                  {code === "low_confidence" ? t.error.lowBody : t.error.body}
                 </p>
               </div>
 
@@ -327,6 +329,7 @@ export default function CouldNotRead({
                   type="text"
                   autoComplete="off"
                   spellCheck={false}
+                  maxLength={80}
                   dir="auto"
                   value={draft.bill_month}
                   onChange={(event) => setField("bill_month", event.target.value)}
@@ -345,6 +348,7 @@ export default function CouldNotRead({
                   type="text"
                   autoComplete="off"
                   spellCheck={false}
+                  maxLength={80}
                   dir="ltr"
                   value={draft.meter_no}
                   onChange={(event) => setField("meter_no", event.target.value)}
@@ -391,7 +395,8 @@ export default function CouldNotRead({
                 <button
                   type="button"
                   onClick={addItem}
-                  className="min-h-[34px] border border-ink/20 px-2.5 text-[11px] font-semibold text-ink transition-colors duration-150 hover:border-ink/55"
+                  disabled={items.length >= 40}
+                  className="min-h-[34px] border border-ink/20 px-2.5 text-[11px] font-semibold text-ink transition-colors duration-150 hover:border-ink/55 disabled:opacity-50"
                 >
                   + {t.error.addItem}
                 </button>
@@ -413,6 +418,7 @@ export default function CouldNotRead({
                         autoComplete="off"
                         spellCheck={false}
                         dir="auto"
+                        maxLength={120}
                         placeholder={`${t.error.itemLabel} ${index + 1}`}
                         value={item.label}
                         onChange={(event) => setItem(item.id, "label", event.target.value)}
@@ -432,6 +438,7 @@ export default function CouldNotRead({
                         inputMode="decimal"
                         autoComplete="off"
                         dir="ltr"
+                        maxLength={18}
                         placeholder="0"
                         value={item.amount}
                         onChange={(event) => setItem(item.id, "amount", event.target.value)}
@@ -443,7 +450,7 @@ export default function CouldNotRead({
                       onClick={() => removeItem(item.id)}
                       aria-label={t.error.removeItem}
                       title={t.error.removeItem}
-                      className="flex h-[44px] w-[38px] items-center justify-center border border-ink/15 text-ink/45 transition-colors duration-150 hover:border-red/50 hover:text-red"
+                      className="flex h-[44px] w-[38px] items-center justify-center border border-ink/15 text-ink/60 transition-colors duration-150 hover:border-red/50 hover:text-red"
                     >
                       <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-4 w-4">
                         <path

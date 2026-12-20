@@ -8,6 +8,8 @@ const MAX_SIDE = 1600;
 const START_QUALITY = 0.86;
 const MIN_QUALITY = 0.56;
 const MAX_DATA_URL_CHARS = 2_200_000;
+// The read API accepts at most 4 MB of image bytes (about 5.3M base64 chars).
+const MAX_SERVER_URL_CHARS = 5_300_000;
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -53,10 +55,10 @@ export async function prepareImageForUpload(file: File): Promise<string> {
     let quality = START_QUALITY;
     let dataUrl = canvas.toDataURL("image/jpeg", quality);
     while (dataUrl.length > MAX_DATA_URL_CHARS && quality > MIN_QUALITY) {
-      quality -= 0.08;
+      quality = Math.max(MIN_QUALITY, quality - 0.08);
       dataUrl = canvas.toDataURL("image/jpeg", quality);
     }
-    if (dataUrl.length > 6_000_000) throw new Error("IMAGE_TOO_LARGE");
+    if (dataUrl.length > MAX_SERVER_URL_CHARS) throw new Error("IMAGE_TOO_LARGE");
     return dataUrl;
   } finally {
     URL.revokeObjectURL(objectUrl);

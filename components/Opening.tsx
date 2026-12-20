@@ -350,7 +350,7 @@ export default function Opening({ lang, t, onFile, onFinish }: Props) {
         <div className="intro-copy">
           <div className="intro-wordmark">
             <div className="intro-wordmark-inner">
-              <span className="intro-wordmark-text" aria-label={t.common.wordmark}>
+              <span className="intro-wordmark-text">
                 Meter Ka Sach
               </span>
               <span className="intro-wordmark-dot" aria-hidden="true" />

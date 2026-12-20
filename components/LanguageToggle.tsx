@@ -15,7 +15,7 @@ export default function LanguageToggle({ lang, t, onChange }: Props) {
   return (
     <div
       role="group"
-      aria-label="Language"
+      aria-label={t.common.language}
       className="flex shrink-0 items-center gap-0.5 rounded-[4px] border border-ink/20 bg-paper/80 p-0.5"
     >
       <button

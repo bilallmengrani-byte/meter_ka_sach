@@ -26,6 +26,8 @@ const GROQ_BASE =
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const GROQ_MODEL = process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
 const ATTEMPT_TIMEOUT_MS = 12_000;
+// Leave headroom under maxDuration so the client always gets a JSON reply.
+const OVERALL_BUDGET_MS = 26_000;
 const MAX_IMAGE_BYTES = 4_000_000;
 const MAX_BASE64_CHARS = 6_000_000;
 
@@ -120,11 +122,20 @@ function validateBillText(raw: string): ParsedBill {
   return { ok: true, bill: finalizeBill(parsed.data) };
 }
 
-function timeoutSignal(): AbortSignal {
-  return AbortSignal.timeout(ATTEMPT_TIMEOUT_MS);
+function timeoutSignal(deadline: number): AbortSignal {
+  const remaining = Math.max(500, deadline - Date.now());
+  return AbortSignal.timeout(Math.min(ATTEMPT_TIMEOUT_MS, remaining));
 }
 
-async function readWithGemini(image: ImageInput, apiKey: string): Promise<BillDocument> {
+function outOfTime(deadline: number): boolean {
+  return deadline - Date.now() < 1_000;
+}
+
+async function readWithGemini(
+  image: ImageInput,
+  apiKey: string,
+  deadline: number,
+): Promise<BillDocument> {
   type Part = { text: string } | { inline_data: { mime_type: string; data: string } };
   type Turn = { role: "user" | "model"; parts: Part[] };
   const turns: Turn[] = [
@@ -138,6 +149,7 @@ async function readWithGemini(image: ImageInput, apiKey: string): Promise<BillDo
   ];
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (outOfTime(deadline)) throw new ProviderError("gemini", "empty");
     const response = await fetch(
       `${GEMINI_BASE}/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`,
       {
@@ -154,7 +166,7 @@ async function readWithGemini(image: ImageInput, apiKey: string): Promise<BillDo
             responseSchema: GEMINI_RESPONSE_SCHEMA,
           },
         }),
-        signal: timeoutSignal(),
+        signal: timeoutSignal(deadline),
         cache: "no-store",
       },
     );
@@ -190,7 +202,11 @@ async function readWithGemini(image: ImageInput, apiKey: string): Promise<BillDo
   throw new ProviderError("gemini", "empty");
 }
 
-async function readWithGroq(image: ImageInput, apiKey: string): Promise<BillDocument> {
+async function readWithGroq(
+  image: ImageInput,
+  apiKey: string,
+  deadline: number,
+): Promise<BillDocument> {
   type Message =
     | { role: "system"; content: string }
     | {
@@ -215,6 +231,7 @@ async function readWithGroq(image: ImageInput, apiKey: string): Promise<BillDocu
   ];
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (outOfTime(deadline)) throw new ProviderError("groq", "empty");
     const response = await fetch(`${GROQ_BASE}/chat/completions`, {
       method: "POST",
       headers: {
@@ -236,7 +253,7 @@ async function readWithGroq(image: ImageInput, apiKey: string): Promise<BillDocu
           },
         },
       }),
-      signal: timeoutSignal(),
+      signal: timeoutSignal(deadline),
       cache: "no-store",
     });
     if (!response.ok) {
@@ -287,33 +304,32 @@ export async function POST(request: Request) {
   let geminiBill: BillDocument | null = null;
   let groqBill: BillDocument | null = null;
   let tried = false;
+  const failures: string[] = [];
+  const deadline = Date.now() + OVERALL_BUDGET_MS;
 
   if (geminiKey) {
     tried = true;
     try {
-      geminiBill = await readWithGemini(image, geminiKey);
+      geminiBill = await readWithGemini(image, geminiKey, deadline);
       if (geminiBill.confidence === "high") {
         return reply({ ok: true, bill: geminiBill, provider: "gemini" });
       }
     } catch (error) {
-      if (!(error instanceof ProviderError)) {
-        // Network errors, timeouts and aborts all mean the same thing here.
-        geminiBill = null;
-      }
+      geminiBill = null;
+      failures.push(error instanceof ProviderError ? error.message : "gemini network");
     }
   }
 
-  if (groqKey) {
+  if (groqKey && !outOfTime(deadline)) {
     tried = true;
     try {
-      groqBill = await readWithGroq(image, groqKey);
+      groqBill = await readWithGroq(image, groqKey, deadline);
       if (groqBill.confidence === "high") {
         return reply({ ok: true, bill: groqBill, provider: "groq" });
       }
     } catch (error) {
-      if (!(error instanceof ProviderError)) {
-        groqBill = null;
-      }
+      groqBill = null;
+      failures.push(error instanceof ProviderError ? error.message : "groq network");
     }
   }
 
@@ -334,6 +350,9 @@ export async function POST(request: Request) {
     });
   }
 
+  if (failures.length > 0) {
+    console.error(`[read] provider failures: ${failures.join(" | ")}`);
+  }
   return reply(
     { ok: false, code: tried ? "unreadable" : "not_configured", bill: null },
     tried ? 422 : 503,

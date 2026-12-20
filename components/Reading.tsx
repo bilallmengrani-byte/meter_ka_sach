@@ -281,7 +281,7 @@ export default function Reading({
                 <img
                   ref={imgRef}
                   src={photoUrl}
-                  alt=""
+                  alt={t.verdict.photoAlt}
                   className="block h-auto w-full select-none"
                   draggable={false}
                   onLoad={() => setImageReady(true)}
@@ -320,7 +320,7 @@ export default function Reading({
                       dir="ltr"
                       className={`tnum mt-1 truncate text-[14px] font-semibold leading-none sm:mt-1.5 sm:text-[17px] ${
                         values[index] === null
-                          ? "text-ink/25"
+                          ? "text-ink/45"
                           : firstRun && !reduced
                             ? "value-in"
                             : "fade-150"
@@ -416,7 +416,7 @@ export default function Reading({
                     className={
                       isUr
                         ? "font-urdu text-[10.5px] leading-[1.6] text-ink/65"
-                        : "text-[8.5px] font-bold uppercase tracking-[0.12em] text-ink/55"
+                        : "text-[8.5px] font-bold uppercase tracking-[0.12em] text-ink/70"
                     }
                   >
                     {item.label}
