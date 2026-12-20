@@ -42,6 +42,7 @@ export default function Home() {
   const [stage, setStage] = useState<Stage>("camera");
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [readOutcome, setReadOutcome] = useState<ReadResponse | null>(null);
+  const [prepDone, setPrepDone] = useState(false);
   const [bill, setBill] = useState<BillDocument | null>(null);
   const [audit, setAudit] = useState<AuditResult | null>(null);
   const [errorInfo, setErrorInfo] = useState<ErrorInfo>({
@@ -102,6 +103,7 @@ export default function Home() {
     }
     setPhotoUrl(null);
     setReadOutcome(null);
+    setPrepDone(false);
     setBill(null);
     setAudit(null);
     setStage("camera");
@@ -116,6 +118,7 @@ export default function Home() {
     previewUrlRef.current = url;
     setPhotoUrl(url);
     setReadOutcome(null);
+    setPrepDone(false);
     setBill(null);
     setAudit(null);
 
@@ -127,6 +130,7 @@ export default function Home() {
       let outcome: ReadResponse;
       try {
         const image = await prepareImageForUpload(file);
+        if (runRef.current === runId) setPrepDone(true);
         const response = await fetch("/api/read", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -144,6 +148,7 @@ export default function Home() {
           };
         }
       } catch {
+        if (runRef.current === runId) setPrepDone(true);
         outcome = { ok: false, code: "unreadable", bill: null };
       }
       if (runRef.current !== runId) return;
@@ -202,6 +207,7 @@ export default function Home() {
             t={t}
             photoUrl={photoUrl}
             outcome={readOutcome}
+            prepDone={prepDone}
             firstRun={firstRun}
             onDone={handleReadingDone}
           />

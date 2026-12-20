@@ -3,6 +3,7 @@
 import { formatRs } from "@/lib/format";
 import type { Dictionary, Lang } from "@/lib/i18n";
 import type { RuleResult } from "@/lib/audit";
+import { ruleDetailText } from "@/lib/ruleText";
 
 type Props = {
   index: number;
@@ -12,6 +13,7 @@ type Props = {
   labels: Pick<Dictionary["verdict"], "bill" | "correct" | "difference">;
   active: boolean;
   onSelect: () => void;
+  revealDelayMs?: number;
 };
 
 function TickIcon() {
@@ -49,8 +51,10 @@ export default function RuleRow({
   labels,
   active,
   onSelect,
+  revealDelayMs,
 }: Props) {
   const isUr = lang === "ur";
+  const detail = ruleDetailText(rule.detail, lang);
   const detailLabel = isUr
     ? "mr-2 inline-block font-urdu text-[11.5px] leading-[1.7] text-grey"
     : "eyebrow mr-1.5";
@@ -60,9 +64,10 @@ export default function RuleRow({
       type="button"
       onClick={onSelect}
       aria-pressed={active}
+      style={revealDelayMs !== undefined ? { animationDelay: `${revealDelayMs}ms` } : undefined}
       className={`relative block w-full border-t border-dotted border-ink/20 px-2 py-3.5 text-left transition-colors duration-150 first:border-t-0 sm:px-3 ${
-        active ? "bg-red/[0.04]" : "hover:bg-ink/[0.025]"
-      }`}
+        revealDelayMs !== undefined ? "verdict-rule-in " : ""
+      }${active ? "bg-red/[0.04]" : "hover:bg-ink/[0.025]"}`}
     >
       <span
         aria-hidden="true"
@@ -98,25 +103,31 @@ export default function RuleRow({
             </span>
           </span>
 
-          <span className="mt-1 flex flex-col gap-[3px] pl-[26px] text-[11.5px] leading-[1.45] sm:flex-row sm:flex-wrap sm:gap-x-4 sm:gap-y-1 sm:text-[12px]">
+          <span
+            className={`mt-1 flex flex-col gap-[3px] pl-[26px] sm:flex-row sm:flex-wrap sm:gap-x-4 sm:gap-y-1 ${
+              isUr ? "text-[12px] leading-[1.9]" : "text-[11.5px] leading-[1.45] sm:text-[12px]"
+            }`}
+          >
             <span className="text-grey">
               <span className={detailLabel}>{labels.bill}</span>
               <span
-                className={
+                className={`${isUr ? "font-urdu " : ""}${
                   rule.passed
                     ? "text-ink/65"
                     : "font-medium text-ink underline decoration-red decoration-[1.5px] underline-offset-[3px]"
-                }
+                }`}
               >
-                {rule.billSays}
+                {detail.billSays}
               </span>
             </span>
             <span className="text-grey">
               <span className={detailLabel}>{labels.correct}</span>
-              <span className="text-ink/70">{rule.correctSays}</span>
+              <span className={`${isUr ? "font-urdu " : ""}text-ink/70`}>
+                {detail.correctSays}
+              </span>
             </span>
             <span
-              className={`whitespace-nowrap ${
+              className={`whitespace-nowrap ${isUr ? "font-urdu " : ""}${
                 rule.passed ? "text-ink/40" : "font-semibold text-red"
               }`}
             >

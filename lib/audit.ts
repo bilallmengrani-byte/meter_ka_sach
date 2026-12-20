@@ -1,4 +1,5 @@
 import type { BillDocument } from "./schema";
+import { ruleDetailText } from "./ruleText.ts";
 
 /**
  * Meter Ka Sach audit.
@@ -23,12 +24,30 @@ export const RULE_TEXTS = [
   "Arrears in the total are listed as a line item.",
 ] as const;
 
+export type RuleDetail =
+  | { kind: "itemsTotal"; sum: number; total: number }
+  | { kind: "energyCharge"; units: number; rate: number; energy: number; expected: number }
+  | { kind: "gst"; energy: number; gst: number; expected: number }
+  | { kind: "readings"; previous: number; units: number; current: number; expected: number }
+  | {
+      kind: "duplicate";
+      duplicate: { label: string; count: number; kept: number; extra: number; more: number } | null;
+    }
+  | {
+      kind: "arrears";
+      state: "none" | "outside" | "listed" | "unlisted";
+      arrears: number;
+      included: number;
+      listed: number;
+    };
+
 export type RuleResult = {
   rule: string;
   passed: boolean;
   billSays: string;
   correctSays: string;
   difference: number;
+  detail: RuleDetail;
 };
 
 export type AuditResult = {
@@ -39,21 +58,8 @@ export type AuditResult = {
   allPassed: boolean;
 };
 
-const numberFormat = new Intl.NumberFormat("en-US", {
-  maximumFractionDigits: 2,
-  minimumFractionDigits: 0,
-});
-
 function money(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
-}
-
-function rs(value: number): string {
-  return `Rs ${numberFormat.format(money(value))}`;
-}
-
-function plain(value: number): string {
-  return numberFormat.format(money(value));
 }
 
 function nearlyEqual(a: number, b: number, tolerance: number): boolean {
@@ -75,12 +81,13 @@ export function checkLineItemsTotal(bill: BillDocument): RuleResult {
   const total = bill.total_payable;
   const difference = money(Math.abs(sum - total));
   const passed = nearlyEqual(sum, total, RUPEES_TOLERANCE);
+  const detail: RuleDetail = { kind: "itemsTotal", sum, total };
   return {
     rule: RULE_TEXTS[0],
     passed,
-    billSays: `Items total ${rs(sum)}`,
-    correctSays: `Bill total ${rs(total)}`,
+    ...ruleDetailText(detail, "en"),
     difference: passed ? 0 : difference,
+    detail,
   };
 }
 
@@ -92,12 +99,19 @@ export function checkEnergyCharge(bill: BillDocument): RuleResult {
   const difference = money(Math.abs(bill.energy_charge - expected));
   const tolerance = Math.max(RUPEES_TOLERANCE, Math.abs(expected) * PERCENT_TOLERANCE);
   const passed = nearlyEqual(bill.energy_charge, expected, tolerance);
+  const detail: RuleDetail = {
+    kind: "energyCharge",
+    units: bill.units,
+    rate: bill.slab_rate,
+    energy: bill.energy_charge,
+    expected,
+  };
   return {
     rule: RULE_TEXTS[1],
     passed,
-    billSays: `Energy charge ${rs(bill.energy_charge)}`,
-    correctSays: `${plain(bill.units)} × ${rs(bill.slab_rate)} = ${rs(expected)}`,
+    ...ruleDetailText(detail, "en"),
     difference: passed ? 0 : difference,
+    detail,
   };
 }
 
@@ -110,12 +124,18 @@ export function checkGst(bill: BillDocument): RuleResult {
   const difference = money(Math.abs(bill.gst_amount - expected));
   const tolerance = Math.max(RUPEES_TOLERANCE, Math.abs(expected) * PERCENT_TOLERANCE);
   const passed = nearlyEqual(bill.gst_amount, expected, tolerance);
+  const detail: RuleDetail = {
+    kind: "gst",
+    energy: bill.energy_charge,
+    gst: bill.gst_amount,
+    expected,
+  };
   return {
     rule: RULE_TEXTS[2],
     passed,
-    billSays: `GST ${rs(bill.gst_amount)}`,
-    correctSays: `18% of ${rs(bill.energy_charge)} = ${rs(expected)}`,
+    ...ruleDetailText(detail, "en"),
     difference: passed ? 0 : difference,
+    detail,
   };
 }
 
@@ -128,12 +148,19 @@ export function checkReadings(bill: BillDocument): RuleResult {
   const readingGap = Math.abs(bill.current_reading - expected);
   const difference = money(readingGap * Math.abs(bill.slab_rate));
   const passed = readingGap <= READING_TOLERANCE;
+  const detail: RuleDetail = {
+    kind: "readings",
+    previous: bill.previous_reading,
+    units: bill.units,
+    current: bill.current_reading,
+    expected,
+  };
   return {
     rule: RULE_TEXTS[3],
     passed,
-    billSays: `Current reading ${plain(bill.current_reading)}`,
-    correctSays: `${plain(bill.previous_reading)} + ${plain(bill.units)} = ${plain(expected)}`,
+    ...ruleDetailText(detail, "en"),
     difference: passed ? 0 : difference,
+    detail,
   };
 }
 
@@ -184,24 +211,34 @@ export function checkDuplicateCharge(bill: BillDocument): RuleResult {
     .filter((group) => Math.abs(group.extra) > RUPEES_TOLERANCE);
 
   if (duplicates.length === 0) {
+    const detail: RuleDetail = { kind: "duplicate", duplicate: null };
     return {
       rule: RULE_TEXTS[4],
       passed: true,
-      billSays: "No repeated charge",
-      correctSays: "Each charge appears once",
+      ...ruleDetailText(detail, "en"),
       difference: 0,
+      detail,
     };
   }
 
   const extra = money(duplicates.reduce((sum, group) => sum + Math.abs(group.extra), 0));
   const lead = [...duplicates].sort((a, b) => Math.abs(b.extra) - Math.abs(a.extra))[0];
-  const more = duplicates.length > 1 ? ` (+${duplicates.length - 1} more)` : "";
+  const detail: RuleDetail = {
+    kind: "duplicate",
+    duplicate: {
+      label: lead.label,
+      count: lead.count,
+      kept: lead.kept,
+      extra: Math.abs(lead.extra),
+      more: duplicates.length - 1,
+    },
+  };
   return {
     rule: RULE_TEXTS[4],
     passed: false,
-    billSays: `${lead.label} ×${lead.count} — ${rs(Math.abs(lead.extra))} extra${more}`,
-    correctSays: `Once — ${rs(lead.kept)}`,
+    ...ruleDetailText(detail, "en"),
     difference: extra,
+    detail,
   };
 }
 
@@ -225,23 +262,36 @@ export function checkArrearsListed(bill: BillDocument): RuleResult {
   );
 
   if (included <= RUPEES_TOLERANCE) {
+    const detail: RuleDetail = {
+      kind: "arrears",
+      state: arrears > RUPEES_TOLERANCE ? "outside" : "none",
+      arrears,
+      included,
+      listed,
+    };
     return {
       rule: RULE_TEXTS[5],
       passed: true,
-      billSays: arrears > RUPEES_TOLERANCE ? `${rs(arrears)} arrears` : "No arrears",
-      correctSays:
-        arrears > RUPEES_TOLERANCE ? "Not inside the total" : "Nothing to list",
+      ...ruleDetailText(detail, "en"),
       difference: 0,
+      detail,
     };
   }
 
   const passed = listed + RUPEES_TOLERANCE >= included;
+  const detail: RuleDetail = {
+    kind: "arrears",
+    state: passed ? "listed" : "unlisted",
+    arrears,
+    included,
+    listed,
+  };
   return {
     rule: RULE_TEXTS[5],
     passed,
-    billSays: `${rs(included)} in total`,
-    correctSays: passed ? `${rs(listed)} listed as a line item` : "Listed as its own line item",
+    ...ruleDetailText(detail, "en"),
     difference: passed ? 0 : included,
+    detail,
   };
 }
 

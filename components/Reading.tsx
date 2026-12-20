@@ -12,11 +12,12 @@ type Props = {
   t: Dictionary;
   photoUrl: string;
   outcome: ReadResponse | null;
+  prepDone: boolean;
   firstRun: boolean;
   onDone: (outcome: ReadResponse) => void;
 };
 
-const STEP_MS = 900;
+const STEP_TICK_MS = 240;
 const PEEL_FLIGHT_MS = 260;
 const PEEL_STAGGER_MS = 120;
 const PEEL_BUFFER_MS = 60;
@@ -86,6 +87,7 @@ export default function Reading({
   t,
   photoUrl,
   outcome,
+  prepDone,
   firstRun,
   onDone,
 }: Props) {
@@ -116,18 +118,25 @@ export default function Reading({
     t.reading.total_payable,
   ];
 
-  // Four status lines tick in, one every 900 ms.
+  // Step 1 ticks when the photo has been prepared on the device.
   useEffect(() => {
+    if (!prepDone) return;
+    setTickCount((current) => Math.max(current, 1));
+  }, [prepDone]);
+
+  // Steps 2 to 4 tick once the reply arrives: reading, validating, checking.
+  useEffect(() => {
+    if (!outcome) return;
     const stepCount = t.reading.steps.length;
-    const timers = Array.from({ length: stepCount }, (_, index) =>
+    const timers = Array.from({ length: stepCount - 1 }, (_, offset) =>
       window.setTimeout(() => {
-        setTickCount((current) => Math.max(current, index + 1));
-      }, (index + 1) * STEP_MS),
+        setTickCount((current) => Math.max(current, offset + 2));
+      }, 140 + offset * STEP_TICK_MS),
     );
     return () => timers.forEach((timer) => window.clearTimeout(timer));
     // The step count is always four. Do not restart ticks on a language swap.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t.reading.steps.length]);
+  }, [outcome]);
 
   useEffect(() => {
     const image = imgRef.current;
@@ -266,7 +275,7 @@ export default function Reading({
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(132px,0.8fr)] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_260px] sm:gap-10">
           <div className="flex justify-center sm:justify-start">
             <div className="photo-tilt relative w-full max-w-[176px] border border-ink/10 bg-white p-1.5 shadow-paper sm:max-w-[330px] sm:p-2">
-              <div ref={imageBoxRef} className="relative">
+              <div ref={imageBoxRef} className="relative overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   ref={imgRef}
@@ -277,6 +286,7 @@ export default function Reading({
                   onLoad={() => setImageReady(true)}
                   onError={() => setImageReady(true)}
                 />
+                {!outcome ? <span className="scan-beam" aria-hidden="true" /> : null}
               </div>
             </div>
           </div>

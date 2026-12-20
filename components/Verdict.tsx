@@ -40,6 +40,11 @@ const HIGHLIGHTS = [
   { x: 84.5, y: 65.8, w: 23, h: 7.2 },
 ];
 
+const COUNT_MS = 700;
+const HAPTIC_MS = 310;
+const RULE_REVEAL_BASE_MS = 380;
+const RULE_REVEAL_STEP_MS = 55;
+
 function SpeakerIcon({ on }: { on: boolean }) {
   return (
     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="h-[17px] w-[17px]">
@@ -92,6 +97,51 @@ export default function Verdict({
     : t.verdict.stampCorrectBottom;
   const monthIsUrdu = hasUrdu(bill.bill_month);
   const shouldDrop = firstRun;
+  const [shownAmount, setShownAmount] = useState(
+    firstRun && amount > 0 ? 0 : amount,
+  );
+  const billTotal = Math.max(0, bill.total_payable);
+  const correctShare = Math.max(
+    0,
+    Math.min(100, (audit.correctTotal / Math.max(1, billTotal)) * 100),
+  );
+  const orderedRules = audit.rules
+    .map((rule, index) => ({ rule, index }))
+    .sort(
+      (a, b) => Number(a.rule.passed) - Number(b.rule.passed) || a.index - b.index,
+    );
+
+  // Count the overcharge up on the first run. Later runs show it at once.
+  useEffect(() => {
+    if (amount <= 0) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!firstRun || reduced) {
+      setShownAmount(amount);
+      return;
+    }
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / COUNT_MS);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setShownAmount(Math.round(amount * eased));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+    // Run once when the verdict appears. The amount is fixed for this result.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // A short haptic pulse when the stamp lands on a phone.
+  useEffect(() => {
+    if (!shouldDrop) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => {
+      navigator.vibrate?.(18);
+    }, HAPTIC_MS);
+    return () => window.clearTimeout(timer);
+  }, [shouldDrop]);
 
   function playThud() {
     const audio = audioRef.current;
@@ -187,7 +237,7 @@ export default function Verdict({
               >
                 <span className="text-rs font-semibold text-grey">Rs</span>
                 <span className={`text-display tnum font-bold ${colorClass}`}>
-                  {formatNumber(amount)}
+                  {formatNumber(shownAmount)}
                 </span>
               </div>
 
@@ -234,6 +284,42 @@ export default function Verdict({
                 </dd>
               </div>
             </dl>
+
+            {/* Before / after: what the bill says vs what it should be */}
+            <div className="mt-4 sm:mt-5">
+              <div className="flex items-baseline justify-between gap-4">
+                <div>
+                  <p className="eyebrow">{t.verdict.billTotal}</p>
+                  <p
+                    dir="ltr"
+                    className="tnum mt-1 text-[15px] font-semibold leading-none text-ink sm:text-[17px]"
+                  >
+                    {formatRs(billTotal)}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="eyebrow">{t.verdict.correctTotal}</p>
+                  <p
+                    dir="ltr"
+                    className={`tnum mt-1 text-[15px] font-semibold leading-none sm:text-[17px] ${
+                      overcharged ? "text-green" : "text-ink"
+                    }`}
+                  >
+                    {formatRs(audit.correctTotal)}
+                  </p>
+                </div>
+              </div>
+              <div
+                dir="ltr"
+                className="mt-3 h-[7px] w-full overflow-hidden bg-ink/10"
+                aria-hidden="true"
+              >
+                <div className={`flex h-full w-full ${shouldDrop ? "verdict-bar" : "fade-150"}`}>
+                  <span className="h-full bg-green" style={{ width: `${correctShare}%` }} />
+                  {overcharged ? <span className="h-full flex-1 bg-red" /> : null}
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Bill photo + rule rows */}
@@ -317,7 +403,7 @@ export default function Verdict({
                 </div>
 
                 <div className="mt-3 border-y border-dotted border-ink/20">
-                  {audit.rules.map((rule, index) => (
+                  {orderedRules.map(({ rule, index }, position) => (
                     <RuleRow
                       key={index}
                       index={index}
@@ -331,6 +417,11 @@ export default function Verdict({
                       }}
                       active={activeRule === index}
                       onSelect={() => selectRule(index)}
+                      revealDelayMs={
+                        shouldDrop
+                          ? RULE_REVEAL_BASE_MS + position * RULE_REVEAL_STEP_MS
+                          : undefined
+                      }
                     />
                   ))}
                 </div>
