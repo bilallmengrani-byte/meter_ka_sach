@@ -27,6 +27,34 @@ const RULE_PHRASES: Record<Lang, string[]> = {
   ],
 };
 
+export type ConsumerDetails = {
+  name: string;
+  reference: string;
+  company: string;
+};
+
+export const EMPTY_CONSUMER_DETAILS: ConsumerDetails = {
+  name: "",
+  reference: "",
+  company: "",
+};
+
+export const CONSUMER_STORAGE_KEY = "mks-consumer";
+
+export const ELECTRICITY_COMPANIES = [
+  "IESCO",
+  "LESCO",
+  "K-Electric",
+  "GEPCO",
+  "FESCO",
+  "MEPCO",
+  "PESCO",
+  "QESCO",
+  "HESCO",
+  "SEPCO",
+  "TESCO",
+] as const;
+
 export function joinRulePhrases(phrases: string[], lang: Lang): string {
   if (phrases.length === 0) {
     return lang === "ur"
@@ -46,16 +74,22 @@ export function buildComplaint({
   bill,
   audit,
   lang,
+  details = EMPTY_CONSUMER_DETAILS,
 }: {
   bill: BillDocument;
   audit: AuditResult;
   lang: Lang;
+  details?: ConsumerDetails;
 }): string {
   const failedIndexes = audit.rules
     .map((rule, index) => (rule.passed ? -1 : index))
     .filter((index) => index >= 0);
   const phrases = failedIndexes.map((index) => RULE_PHRASES[lang][index] ?? RULE_PHRASES[lang][0]);
   const ruleText = joinRulePhrases(phrases, lang);
+
+  const consumerName = details.name.trim();
+  const consumerRef = details.reference.trim();
+  const company = details.company.trim();
 
   const values = {
     meter_no: bill.meter_no,
@@ -69,8 +103,28 @@ export function buildComplaint({
   };
 
   if (lang === "en") {
-    return `I am a consumer of your electricity distribution company. My meter number is ${values.meter_no}. For the bill of ${values.bill_month}, the bill shows Rs ${values.total} against ${values.units} units. By the notified slab of Rs ${values.slab_rate} per unit, the payable amount should be Rs ${values.correct}. The difference is Rs ${values.difference} because ${values.rules}. I request a correction and a revised bill.`;
+    const intro = [
+      consumerName ? `My name is ${consumerName}.` : "",
+      company
+        ? `I am a consumer of ${company}.`
+        : "I am a consumer of your electricity distribution company.",
+      consumerRef ? `My consumer number is ${consumerRef}.` : "",
+      `My meter number is ${values.meter_no}.`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    return `${intro} For the bill of ${values.bill_month}, the bill shows Rs ${values.total} against ${values.units} units. By the notified slab of Rs ${values.slab_rate} per unit, the payable amount should be Rs ${values.correct}. The difference is Rs ${values.difference} because ${values.rules}. I request a correction and a revised bill.`;
   }
 
-  return `میں آپ کی بجلی کی تقسیم کار کمپنی کا صارف ہوں۔ میرا میٹر نمبر ${values.meter_no} ہے۔ ${values.bill_month} کے بل میں ${values.units} یونٹس کے مقابلے میں ${values.total} روپے دکھائے گئے ہیں۔ نوٹیفائیڈ سلیب کے مطابق فی یونٹ ${values.slab_rate} روپے ہیں، اس لیے قابل ادائیگی رقم ${values.correct} روپے بنتی ہے۔ فرق ${values.difference} روپے ہے کیونکہ ${values.rules}۔ درخواست ہے کہ تصحیح کر کے نیا بل جاری کیا جائے۔`;
+  const intro = [
+    consumerName ? `میرا نام ${consumerName} ہے۔` : "",
+    company
+      ? `میں ${company} کا صارف ہوں۔`
+      : "میں آپ کی بجلی کی تقسیم کار کمپنی کا صارف ہوں۔",
+    consumerRef ? `میرا صارف نمبر ${consumerRef} ہے۔` : "",
+    `میرا میٹر نمبر ${values.meter_no} ہے۔`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return `${intro} ${values.bill_month} کے بل میں ${values.units} یونٹس کے مقابلے میں ${values.total} روپے دکھائے گئے ہیں۔ نوٹیفائیڈ سلیب کے مطابق فی یونٹ ${values.slab_rate} روپے ہیں، اس لیے قابل ادائیگی رقم ${values.correct} روپے بنتی ہے۔ فرق ${values.difference} روپے ہے کیونکہ ${values.rules}۔ درخواست ہے کہ تصحیح کر کے نیا بل جاری کیا جائے۔`;
 }

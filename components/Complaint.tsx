@@ -3,9 +3,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import BillSheet from "@/components/BillSheet";
 import type { AuditResult } from "@/lib/audit";
-import { buildComplaint } from "@/lib/complaint";
+import {
+  CONSUMER_STORAGE_KEY,
+  ELECTRICITY_COMPANIES,
+  EMPTY_CONSUMER_DETAILS,
+  buildComplaint,
+  type ConsumerDetails,
+} from "@/lib/complaint";
 import { formatRs } from "@/lib/format";
-import type { Dictionary, Lang } from "@/lib/i18n";
+import { fill, type Dictionary, type Lang } from "@/lib/i18n";
 import type { BillDocument } from "@/lib/schema";
 import { buildShareCardBlob } from "@/lib/shareCard";
 
@@ -18,6 +24,33 @@ type Props = {
 };
 
 type Notice = "copied" | "copyFailed" | "cardDone" | "cardFailed" | null;
+
+const inputClass =
+  "mt-1.5 block min-h-[44px] w-full rounded-[3px] border border-ink/15 bg-white/50 px-3 text-[14px] font-medium text-ink outline-none transition-colors duration-150 placeholder:text-ink/25 focus:border-ink/55 focus:bg-white";
+
+function loadConsumerDetails(): ConsumerDetails {
+  try {
+    const raw = window.localStorage.getItem(CONSUMER_STORAGE_KEY);
+    if (!raw) return EMPTY_CONSUMER_DETAILS;
+    const parsed = JSON.parse(raw) as Partial<ConsumerDetails>;
+    return {
+      name: typeof parsed.name === "string" ? parsed.name : "",
+      reference: typeof parsed.reference === "string" ? parsed.reference : "",
+      company: typeof parsed.company === "string" ? parsed.company : "",
+    };
+  } catch {
+    return EMPTY_CONSUMER_DETAILS;
+  }
+}
+
+function MailIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="h-[17px] w-[17px]">
+      <rect x="2.8" y="4.5" width="14.4" height="11" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+      <path d="m3.4 5.4 6.6 5.2 6.6-5.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 async function copyToClipboard(text: string): Promise<boolean> {
   try {
@@ -85,19 +118,35 @@ export default function Complaint({ lang, t, bill, audit, onReset }: Props) {
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [cardBusy, setCardBusy] = useState(false);
+  const [details, setDetails] = useState<ConsumerDetails>(loadConsumerDetails);
   const noticeTimer = useRef<number | null>(null);
 
   const text = useMemo(
-    () => buildComplaint({ bill, audit, lang }),
-    [bill, audit, lang],
+    () => buildComplaint({ bill, audit, lang, details }),
+    [bill, audit, lang, details],
   );
   const waHref = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  const mailtoHref = `mailto:?subject=${encodeURIComponent(
+    fill(t.complaint.emailSubject, { meter: bill.meter_no }),
+  )}&body=${encodeURIComponent(text)}`;
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CONSUMER_STORAGE_KEY, JSON.stringify(details));
+    } catch {
+      // Private browsing can block storage. The details still apply here.
+    }
+  }, [details]);
 
   useEffect(() => {
     return () => {
       if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current);
     };
   }, []);
+
+  function setDetail(field: keyof ConsumerDetails, value: string) {
+    setDetails((current) => ({ ...current, [field]: value }));
+  }
 
   function showNotice(next: Notice, ms = 2600) {
     setNotice(next);
@@ -181,6 +230,91 @@ export default function Complaint({ lang, t, bill, audit, onReset }: Props) {
           </div>
 
           <div className="mt-4 border-t border-dotted border-ink/20 px-5 py-5 sm:px-8 sm:py-7">
+            <div className="mb-5 border-b border-dotted border-ink/20 pb-5">
+              <p className="eyebrow flex items-center gap-2">
+                {t.complaint.detailsTitle}
+              </p>
+              <p
+                lang={lang}
+                className={`mt-1 text-[11.5px] text-grey ${
+                  isUr ? "font-urdu text-[12px] leading-[1.85]" : "leading-[1.45]"
+                }`}
+              >
+                {t.complaint.detailsHint}
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label
+                    htmlFor="mks-consumer-name"
+                    lang={lang}
+                    className={
+                      isUr
+                        ? "block font-urdu text-[11.5px] leading-[1.8] text-grey"
+                        : "eyebrow block"
+                    }
+                  >
+                    {t.complaint.name}
+                  </label>
+                  <input
+                    id="mks-consumer-name"
+                    type="text"
+                    dir="auto"
+                    autoComplete="name"
+                    value={details.name}
+                    onChange={(event) => setDetail("name", event.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="mks-consumer-reference"
+                    lang={lang}
+                    className={
+                      isUr
+                        ? "block font-urdu text-[11.5px] leading-[1.8] text-grey"
+                        : "eyebrow block"
+                    }
+                  >
+                    {t.complaint.reference}
+                  </label>
+                  <input
+                    id="mks-consumer-reference"
+                    type="text"
+                    dir="auto"
+                    value={details.reference}
+                    onChange={(event) => setDetail("reference", event.target.value)}
+                    className={`${inputClass} tnum`}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="mks-consumer-company"
+                    lang={lang}
+                    className={
+                      isUr
+                        ? "block font-urdu text-[11.5px] leading-[1.8] text-grey"
+                        : "eyebrow block"
+                    }
+                  >
+                    {t.complaint.company}
+                  </label>
+                  <select
+                    id="mks-consumer-company"
+                    value={details.company}
+                    onChange={(event) => setDetail("company", event.target.value)}
+                    className={inputClass}
+                  >
+                    <option value="">{t.complaint.companyAny}</option>
+                    {ELECTRICITY_COMPANIES.map((company) => (
+                      <option key={company} value={company}>
+                        {company}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
             <div
               className={`relative ${
                 isUr ? "border-r-2 border-red/60 pr-4" : "border-l-2 border-red/60 pl-4"
@@ -225,6 +359,12 @@ export default function Complaint({ lang, t, bill, audit, onReset }: Props) {
               {copied ? t.complaint.copied : t.complaint.copy}
             </span>
           </button>
+          <a href={mailtoHref} className="btn btn-secondary px-4 sm:col-span-2">
+            <MailIcon />
+            <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>
+              {t.complaint.email}
+            </span>
+          </a>
           <button
             type="button"
             onClick={handleDownload}

@@ -4,11 +4,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Camera from "@/components/Camera";
 import Complaint from "@/components/Complaint";
 import CouldNotRead from "@/components/CouldNotRead";
+import History from "@/components/History";
 import LanguageToggle from "@/components/LanguageToggle";
 import Opening from "@/components/Opening";
 import Reading from "@/components/Reading";
 import Verdict from "@/components/Verdict";
 import { auditBill, type AuditResult } from "@/lib/audit";
+import {
+  addHistoryEntry,
+  clearHistory,
+  loadHistory,
+  type HistoryEntry,
+} from "@/lib/history";
 import { prepareImageForUpload } from "@/lib/image";
 import {
   DEFAULT_LANG,
@@ -52,6 +59,7 @@ export default function Home() {
   const [firstRun, setFirstRun] = useState(true);
   const [soundOn, setSoundOn] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
 
   const t = dictionaries[lang];
   const previewUrlRef = useRef<string | null>(null);
@@ -71,6 +79,10 @@ export default function Home() {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+
+  useEffect(() => {
+    setHistory(loadHistory());
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -156,26 +168,58 @@ export default function Home() {
     })();
   }, []);
 
-  const handleReadingDone = useCallback((outcome: ReadResponse) => {
-    if (outcome.ok && outcome.bill.confidence === "high") {
-      const result = auditBill(outcome.bill);
-      setBill(outcome.bill);
-      setAudit(result);
-      setStage("verdict");
-      return;
-    }
-    setErrorInfo({
-      bill: outcome.bill,
-      code: outcome.ok ? "low_confidence" : outcome.code,
-    });
-    setStage("error");
+  const recordHistory = useCallback((checked: BillDocument) => {
+    setHistory((current) => addHistoryEntry(checked, current));
   }, []);
 
-  const handleManualCheck = useCallback((corrected: BillDocument) => {
-    const result = auditBill(corrected);
-    setBill(corrected);
-    setAudit(result);
+  const handleReadingDone = useCallback(
+    (outcome: ReadResponse) => {
+      if (outcome.ok && outcome.bill.confidence === "high") {
+        const result = auditBill(outcome.bill);
+        setBill(outcome.bill);
+        setAudit(result);
+        recordHistory(outcome.bill);
+        setStage("verdict");
+        return;
+      }
+      setErrorInfo({
+        bill: outcome.bill,
+        code: outcome.ok ? "low_confidence" : outcome.code,
+      });
+      setStage("error");
+    },
+    [recordHistory],
+  );
+
+  const handleManualCheck = useCallback(
+    (corrected: BillDocument) => {
+      const result = auditBill(corrected);
+      setBill(corrected);
+      setAudit(result);
+      recordHistory(corrected);
+      setStage("verdict");
+    },
+    [recordHistory],
+  );
+
+  const handleOpenHistory = useCallback((entry: HistoryEntry) => {
+    runRef.current += 1;
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+    }
+    setPhotoUrl(null);
+    setReadOutcome(null);
+    setPrepDone(false);
+    setBill(entry.bill);
+    setAudit(auditBill(entry.bill));
+    setFirstRun(false);
     setStage("verdict");
+  }, []);
+
+  const handleClearHistory = useCallback(() => {
+    clearHistory();
+    setHistory([]);
   }, []);
 
   return (
@@ -199,6 +243,16 @@ export default function Home() {
 
         {stage === "camera" ? (
           <Camera lang={lang} t={t} onFile={handleFile} />
+        ) : null}
+
+        {stage === "camera" && history.length > 0 ? (
+          <History
+            lang={lang}
+            t={t}
+            entries={history}
+            onOpen={handleOpenHistory}
+            onClear={handleClearHistory}
+          />
         ) : null}
 
         {stage === "reading" && photoUrl ? (
