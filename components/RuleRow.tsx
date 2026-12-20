@@ -52,16 +52,16 @@ export default function RuleRow({
 }: Props) {
   const isUr = lang === "ur";
   const detailLabel = isUr
-    ? "mr-2 inline-block font-urdu text-[10px] leading-[1.6] text-grey"
-    : "eyebrow mr-1.5 text-[9px] tracking-[0.13em]";
+    ? "mr-2 inline-block font-urdu text-[11.5px] leading-[1.7] text-grey"
+    : "eyebrow mr-1.5";
 
   return (
     <button
       type="button"
       onClick={onSelect}
       aria-pressed={active}
-      className={`relative block w-full border-t border-rule/90 px-2 py-3.5 text-left transition-colors duration-150 first:border-t-0 sm:px-3 ${
-        active ? "bg-[#f1e9db]" : "hover:bg-[#f7f1e7]"
+      className={`relative block w-full border-t border-dotted border-ink/20 px-2 py-3.5 text-left transition-colors duration-150 first:border-t-0 sm:px-3 ${
+        active ? "bg-red/[0.04]" : "hover:bg-ink/[0.025]"
       }`}
     >
       <span
@@ -83,7 +83,7 @@ export default function RuleRow({
 
         <span className="min-w-0 flex-1">
           <span className="flex items-start gap-2">
-            <span className="eyebrow mt-[5px] w-[18px] shrink-0 tracking-[0.12em] text-ink/35">
+            <span className="tnum mt-[4px] w-[20px] shrink-0 text-[11px] font-bold leading-[1.4] tracking-[0.08em] text-ink/35">
               {String(index + 1).padStart(2, "0")}
             </span>
             <span

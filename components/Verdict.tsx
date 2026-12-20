@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import BillSheet from "@/components/BillSheet";
 import RuleRow from "@/components/RuleRow";
 import Stamp from "@/components/Stamp";
 import type { AuditResult } from "@/lib/audit";
@@ -144,12 +145,12 @@ export default function Verdict({
 
   return (
     <section className={`w-full flex-1 py-4 sm:py-7 ${firstRun ? "screen-enter" : "fade-150"}`}>
-      <div className="mx-auto w-full max-w-3xl">
-        <article
-          className={`verdict-card card relative ${shouldDrop ? "verdict-shake" : ""}`}
+      <div className="mx-auto w-full max-w-[860px]">
+        <BillSheet
+          className={`verdict-card relative ${shouldDrop ? "verdict-shake" : ""}`}
         >
           {/* Verdict head */}
-          <div className="px-5 pb-5 pt-5 sm:px-8 sm:pb-6 sm:pt-7">
+          <div className="px-5 pt-5 sm:px-8 sm:pt-7">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 sm:gap-x-6">
               <p className="eyebrow col-start-1 row-start-1 flex items-center gap-2 self-start">
                 <span
@@ -182,10 +183,12 @@ export default function Verdict({
 
               <div
                 dir="ltr"
-                className={`col-span-2 row-start-2 mt-3 flex items-baseline gap-1.5 whitespace-nowrap font-sans font-bold leading-none tracking-[-0.065em] sm:col-span-1 sm:col-start-1 sm:row-start-2 sm:mt-4 sm:gap-2 ${colorClass}`}
+                className="col-span-2 row-start-2 mt-3 flex items-baseline gap-2 whitespace-nowrap font-sans leading-none sm:col-span-1 sm:col-start-1 sm:row-start-2 sm:mt-4"
               >
-                <span className="text-[27px] tracking-[-0.03em] sm:text-[34px]">Rs</span>
-                <span className="text-[64px] sm:text-[80px]">{formatNumber(amount)}</span>
+                <span className="text-rs font-semibold text-grey">Rs</span>
+                <span className={`text-display tnum font-bold ${colorClass}`}>
+                  {formatNumber(amount)}
+                </span>
               </div>
 
               <p
@@ -201,30 +204,30 @@ export default function Verdict({
             </div>
 
             {/* Units / slab / month strip */}
-            <dl className="mt-5 grid grid-cols-[0.8fr_1fr_1.35fr] border-y border-rule sm:mt-6">
-              <div className="py-2.5 pr-2 sm:py-3 sm:pr-4">
-                <dt className="eyebrow text-[9px] tracking-[0.16em]">{t.verdict.units}</dt>
-                <dd className="tnum mt-1 text-[14px] font-semibold leading-none text-ink sm:text-[16px]">
+            <dl className="mt-5 grid grid-cols-[0.8fr_1fr_1.35fr] border-y border-dotted border-ink/20 sm:mt-6">
+              <div className="py-3 pr-2 sm:py-3.5 sm:pr-4">
+                <dt className="eyebrow">{t.verdict.units}</dt>
+                <dd className="tnum mt-1.5 text-[15px] font-semibold leading-none text-ink sm:text-[17px]">
                   {formatNumber(bill.units)}
                 </dd>
               </div>
-              <div className="border-l border-rule py-2.5 pl-3 pr-2 sm:py-3 sm:pl-4">
-                <dt className="eyebrow text-[9px] tracking-[0.16em]">{t.verdict.slabRate}</dt>
-                <dd className="tnum mt-1 whitespace-nowrap text-[13.5px] font-semibold leading-none text-ink sm:text-[16px]">
+              <div className="border-l border-dotted border-ink/20 py-3 pl-3 pr-2 sm:py-3.5 sm:pl-4">
+                <dt className="eyebrow">{t.verdict.slabRate}</dt>
+                <dd className="tnum mt-1.5 whitespace-nowrap text-[14.5px] font-semibold leading-none text-ink sm:text-[17px]">
                   Rs {formatRate(bill.slab_rate)}
-                  <span className="ml-1 hidden text-[10px] font-normal tracking-normal text-grey sm:inline">
+                  <span className="ml-1 hidden text-[11px] font-normal tracking-normal text-grey sm:inline">
                     {t.verdict.perUnit}
                   </span>
                 </dd>
               </div>
-              <div className="border-l border-rule py-2.5 pl-3 sm:py-3 sm:pl-4">
-                <dt className="eyebrow text-[9px] tracking-[0.16em]">{t.verdict.billMonth}</dt>
+              <div className="border-l border-dotted border-ink/20 py-3 pl-3 sm:py-3.5 sm:pl-4">
+                <dt className="eyebrow">{t.verdict.billMonth}</dt>
                 <dd
                   dir="auto"
-                  className={`mt-1 font-semibold leading-tight text-ink ${
+                  className={`mt-1.5 font-semibold leading-tight text-ink ${
                     monthIsUrdu
                       ? "font-urdu text-[14px] leading-[1.8]"
-                      : "text-[14px] sm:text-[16px]"
+                      : "text-[14.5px] sm:text-[17px]"
                   }`}
                 >
                   {bill.bill_month}
@@ -234,7 +237,7 @@ export default function Verdict({
           </div>
 
           {/* Bill photo + rule rows */}
-          <div className="border-t border-rule bg-[#f7f1e6]/65 px-5 py-5 sm:px-8 sm:py-6">
+          <div className="border-t border-dotted border-ink/20 px-5 py-5 sm:px-8 sm:py-6">
             <div className="grid gap-5 lg:grid-cols-[196px_minmax(0,1fr)] lg:gap-7">
               <aside className="flex flex-col items-center lg:items-start">
                 {photoUrl ? (
@@ -266,7 +269,7 @@ export default function Verdict({
                       </div>
                     </div>
                     <figcaption className="mt-3 text-center text-[10.5px] leading-4 text-grey lg:text-left">
-                      <span className="eyebrow mr-1.5 text-[9px] tracking-[0.14em]">
+                      <span className="eyebrow mr-1.5">
                         {t.verdict.photoCaption}
                       </span>
                       {t.verdict.highlightNote}
@@ -285,7 +288,7 @@ export default function Verdict({
               <div className="min-w-0">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-[12px] font-bold uppercase tracking-[0.16em] text-ink">
+                    <h2 className="eyebrow">
                       {t.verdict.rulesTitle}
                     </h2>
                     <p
@@ -313,7 +316,7 @@ export default function Verdict({
                   </button>
                 </div>
 
-                <div className="mt-3 border-y border-rule bg-paper/45">
+                <div className="mt-3 border-y border-dotted border-ink/20">
                   {audit.rules.map((rule, index) => (
                     <RuleRow
                       key={index}
@@ -334,7 +337,7 @@ export default function Verdict({
               </div>
             </div>
           </div>
-        </article>
+        </BillSheet>
 
         <div className="mt-5 flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center sm:justify-center">
           {overcharged ? (

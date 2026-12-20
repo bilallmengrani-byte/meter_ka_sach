@@ -16,41 +16,104 @@
 }
 
 html {
-  background: var(--paper);
+  background: #e6ddcf;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-inter), Inter, Arial, sans-serif;
   font-variant-numeric: tabular-nums lining-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* A cream desk with a soft vignette. */
+  background-color: #f0e9dd;
+  background-image: radial-gradient(
+    ellipse 120% 90% at 50% 18%,
+    #faf6ef 0%,
+    #f3ecdf 48%,
+    #e2d8c7 100%
+  );
+  background-attachment: fixed;
 }
 
-/* Bill paper: faint ruled lines, one fold line, and a grain tile. */
-.paper-sheet {
+.desk {
   position: relative;
-  isolation: isolate;
   min-height: 100dvh;
+}
+
+/* One bill sheet on the desk. Two thinner sheets peek out below it. */
+.bill-stack {
+  position: relative;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.bill-under {
+  position: absolute;
+  top: 0;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.bill-under-far {
+  left: 8px;
+  right: 8px;
+  bottom: -6px;
+  z-index: 0;
+  background-color: #ece4d6;
+  box-shadow: 0 14px 26px -24px rgba(18, 35, 58, 0.35);
+}
+
+.bill-under-near {
+  left: 4px;
+  right: 4px;
+  bottom: -3px;
+  z-index: 1;
+  background-color: #f4eee3;
+  box-shadow: 0 10px 22px -22px rgba(18, 35, 58, 0.32);
+}
+
+.bill-sheet {
+  position: relative;
+  z-index: 2;
+  overflow: visible;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
   background-color: var(--paper);
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
     transparent 35px,
-    rgba(18, 35, 58, 0.034) 35px,
-    rgba(18, 35, 58, 0.034) 36px
+    rgba(18, 35, 58, 0.026) 35px,
+    rgba(18, 35, 58, 0.026) 36px
   );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 2px 3px rgba(18, 35, 58, 0.06), 0 26px 46px -28px rgba(18, 35, 58, 0.38);
 }
 
-.paper-sheet::before {
+/* Faint bottom inner shadow: the paper curls up from the desk. */
+.bill-sheet::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 -26px 26px -26px rgba(18, 35, 58, 0.18),
+    inset 0 -1px 0 rgba(18, 35, 58, 0.05);
+}
+
+/* 6% grain tile over the sheet. */
+.bill-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
   pointer-events: none;
   background-image: url("/grain.png");
   background-size: 180px 180px;
@@ -58,23 +121,33 @@ body {
   mix-blend-mode: multiply;
 }
 
-.paper-fold {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 58%;
-  z-index: -1;
-  height: 1px;
-  pointer-events: none;
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(18, 35, 58, 0.1) 12%,
-    rgba(18, 35, 58, 0.13) 50%,
-    rgba(18, 35, 58, 0.1) 88%,
-    transparent
-  );
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+.page-title {
+  font-family: var(--font-inter), Inter, Arial, sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.page-title-ur {
+  font-family: var(--font-urdu), "Noto Nastaliq Urdu", serif;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.9;
+  color: var(--ink);
+  direction: rtl;
+  text-align: right;
+}
+
+@media (min-width: 640px) {
+  .page-title {
+    font-size: 38px;
+  }
+
+  .page-title-ur {
+    font-size: 34px;
+  }
 }
 
 ::selection {
@@ -171,12 +244,22 @@ input:focus-visible {
 }
 
 .eyebrow {
-  font-size: 10px;
+  font-family: var(--font-inter), Inter, Arial, sans-serif;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.4;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--grey);
+}
+
+.eyebrow:lang(ur) {
+  font-family: var(--font-urdu), "Noto Nastaliq Urdu", serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.85;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* Bill photo on the reading screen: tilted 3 degrees, paper shadow. */
@@ -288,7 +371,7 @@ input:focus-visible {
 }
 
 .peel-chip {
-  position: fixed;
+  position: absolute;
   left: var(--sx);
   top: var(--sy);
   z-index: 2;
@@ -326,7 +409,7 @@ input:focus-visible {
 }
 
 .peel-line {
-  position: fixed;
+  position: absolute;
   left: var(--sx);
   top: var(--sy);
   z-index: 1;

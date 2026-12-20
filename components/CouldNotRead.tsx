@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import BillSheet from "@/components/BillSheet";
 import { parseNumber, toLatinDigits } from "@/lib/format";
 import type { Dictionary, Lang } from "@/lib/i18n";
 import {
@@ -87,7 +88,7 @@ function makeDraft(initial: BillDocument | null): Draft {
 }
 
 const inputClass =
-  "mt-1.5 block min-h-[44px] w-full rounded-[3px] border border-ink/20 bg-white/55 px-3 text-[14px] font-medium text-ink outline-none transition-colors duration-150 placeholder:text-ink/25 focus:border-ink/65 focus:bg-white";
+  "mt-1.5 block min-h-[44px] w-full rounded-[3px] border border-ink/15 bg-white/50 px-3 text-[14px] font-medium text-ink outline-none transition-colors duration-150 placeholder:text-ink/25 focus:border-ink/55 focus:bg-white";
 
 export default function CouldNotRead({
   lang,
@@ -224,8 +225,8 @@ export default function CouldNotRead({
   }
 
   const fieldLabelClass = isUr
-    ? "block font-urdu text-[12px] leading-[1.8] text-ink/65"
-    : "block text-[10px] font-bold uppercase tracking-[0.13em] text-ink/55";
+    ? "block font-urdu text-[12px] leading-[1.8] text-grey"
+    : "eyebrow block";
 
   function renderField(key: NumberKey) {
     return (
@@ -250,67 +251,60 @@ export default function CouldNotRead({
   }
 
   return (
-    <section className="fade-150 w-full flex-1 py-4 sm:py-7">
-      <div className="mx-auto w-full max-w-2xl">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <p className="eyebrow flex items-center gap-2">
-              <span aria-hidden="true" className="inline-block h-[6px] w-[6px] bg-red" />
-              {t.error.kicker}
-            </p>
-            <h1
-              lang={lang}
-              className={
-                isUr
-                  ? "urdu mt-1 text-right text-[27px] font-bold leading-[1.9] text-ink sm:text-[34px]"
-                  : "mt-2 text-[28px] font-bold leading-[1.08] tracking-[-0.04em] text-ink sm:text-[36px]"
-              }
-            >
-              {t.error.title}
-            </h1>
-            <p
-              lang={lang}
-              className={
-                isUr
-                  ? "urdu mt-1 text-right text-[14px] leading-[1.95] text-ink/70 sm:text-[15px]"
-                  : "mt-2 max-w-[480px] text-[14.5px] leading-[1.55] text-ink/70 sm:text-[16px]"
-              }
-            >
-              {t.error.body}
-            </p>
-          </div>
-
-          {photoUrl ? (
-            <figure className="w-[82px] shrink-0 sm:w-[116px]">
-              <div className="rotate-2 border border-ink/10 bg-white p-1 shadow-paper">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={photoUrl}
-                  alt={t.verdict.photoAlt}
-                  className="block h-auto w-full select-none"
-                />
-              </div>
-            </figure>
-          ) : null}
-        </div>
-
-        <form onSubmit={handleSubmit} noValidate className="card mt-5 sm:mt-6">
-          <div className="border-b border-rule px-4 pb-4 pt-5 sm:px-6">
+    <section className="fade-150 w-full flex-1 py-5 sm:py-8">
+      <div className="mx-auto w-full max-w-[720px]">
+        <BillSheet>
+          <div className="px-5 pt-5 sm:px-8 sm:pt-7">
             <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-[12px] font-bold uppercase tracking-[0.16em] text-ink">
-                  {t.error.readKicker}
-                </h2>
+              <div className="min-w-0 flex-1">
+                <p className="eyebrow flex items-center gap-2">
+                  <span aria-hidden="true" className="inline-block h-[6px] w-[6px] bg-red" />
+                  {t.error.kicker}
+                </p>
+                <h1
+                  lang={lang}
+                  className={isUr ? "page-title-ur mt-1" : "page-title mt-2"}
+                >
+                  {t.error.title}
+                </h1>
                 <p
                   lang={lang}
-                  className={`mt-1 text-[12.5px] text-grey ${
-                    isUr ? "font-urdu text-[13px] leading-[1.9]" : "leading-[1.5]"
-                  }`}
+                  className={
+                    isUr
+                      ? "urdu mt-1 text-right text-[14px] leading-[1.95] text-ink/70 sm:text-[15px]"
+                      : "mt-2 max-w-[480px] text-[14.5px] leading-[1.55] text-ink/70 sm:text-[16px]"
+                  }
                 >
-                  {t.error.readHint}
+                  {t.error.body}
                 </p>
               </div>
+
+              {photoUrl ? (
+                <figure className="w-[82px] shrink-0 sm:w-[116px]">
+                  <div className="rotate-2 border border-ink/10 bg-white p-1 shadow-paper">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photoUrl}
+                      alt={t.verdict.photoAlt}
+                      className="block h-auto w-full select-none"
+                    />
+                  </div>
+                </figure>
+              ) : null}
             </div>
+          </div>
+
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="mt-4 border-t border-dotted border-ink/20 px-5 py-5 sm:px-8 sm:py-6">
+              <h2 className="eyebrow">{t.error.readKicker}</h2>
+              <p
+                lang={lang}
+                className={`mt-1 text-[12.5px] text-grey ${
+                  isUr ? "font-urdu text-[13px] leading-[1.9]" : "leading-[1.5]"
+                }`}
+              >
+                {t.error.readHint}
+              </p>
             {code === "not_configured" ? (
               <p
                 lang={lang}
@@ -321,10 +315,8 @@ export default function CouldNotRead({
                 {t.error.notConfigured}
               </p>
             ) : null}
-          </div>
 
-          <div className="px-4 py-5 sm:px-6 sm:py-6">
-            <div className="grid grid-cols-1 gap-x-5 gap-y-3.5 sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-3.5 sm:grid-cols-2">
               <div>
                 <label htmlFor="mks-bill_month" className={fieldLabelClass}>
                   {labels.bill_month}
@@ -359,15 +351,16 @@ export default function CouldNotRead({
                   className={`${inputClass} tnum`}
                 />
               </div>
+              </div>
             </div>
 
-            <div className="mt-5 border-t border-rule pt-4">
+            <div className="border-t border-dotted border-ink/20 px-5 py-4 sm:px-8 sm:py-5">
               <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 sm:grid-cols-4 sm:gap-x-5">
                 {(["units", "previous_reading", "current_reading", "slab_rate"] as NumberKey[]).map(renderField)}
               </div>
             </div>
 
-            <div className="mt-5 border-t border-rule pt-4">
+            <div className="border-t border-dotted border-ink/20 px-5 py-4 sm:px-8 sm:py-5">
               <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 sm:grid-cols-4 sm:gap-x-5">
                 {(
                   [
@@ -390,9 +383,9 @@ export default function CouldNotRead({
               </p>
             </div>
 
-            <div className="mt-5 border-t border-rule pt-4">
+            <div className="border-t border-dotted border-ink/20 px-5 py-4 sm:px-8 sm:py-5">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="text-[10px] font-bold uppercase tracking-[0.15em] text-ink/60">
+                <h3 className="eyebrow">
                   {t.error.lineItems}
                 </h3>
                 <button
@@ -467,36 +460,38 @@ export default function CouldNotRead({
               </div>
             </div>
 
-            {error ? (
-              <p
-                role="alert"
-                lang={lang}
-                className={`mt-4 border-l-2 border-red bg-red/[0.05] px-3 py-2 text-[12.5px] text-red ${
-                  isUr ? "urdu text-right text-[13px] leading-[1.9]" : "leading-[1.5]"
-                }`}
-              >
-                {t.error.missing}
-              </p>
-            ) : null}
+            <div className="border-t border-dotted border-ink/20 px-5 py-4 sm:px-8 sm:py-5">
+              {error ? (
+                <p
+                  role="alert"
+                  lang={lang}
+                  className={`mb-4 border-l-2 border-red bg-red/[0.05] px-3 py-2 text-[12.5px] text-red ${
+                    isUr ? "urdu text-right text-[13px] leading-[1.9]" : "leading-[1.5]"
+                  }`}
+                >
+                  {t.error.missing}
+                </p>
+              ) : null}
 
-            <div className="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row">
-              <button
-                type="button"
-                onClick={onRetry}
-                className="btn btn-secondary flex-1 px-4"
-              >
-                <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>
-                  {t.error.retry}
-                </span>
-              </button>
-              <button type="submit" className="btn btn-primary flex-1 px-4">
-                <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>
-                  {t.error.check}
-                </span>
-              </button>
+              <div className="flex flex-col-reverse gap-2.5 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="btn btn-secondary flex-1 px-4"
+                >
+                  <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>
+                    {t.error.retry}
+                  </span>
+                </button>
+                <button type="submit" className="btn btn-primary flex-1 px-4">
+                  <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>
+                    {t.error.check}
+                  </span>
+                </button>
+              </div>
             </div>
-          </div>
-        </form>
+          </form>
+        </BillSheet>
       </div>
     </section>
   );

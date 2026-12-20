@@ -168,9 +168,8 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="paper-sheet flex min-h-[100dvh] flex-col">
-      <span className="paper-fold" aria-hidden="true" />
-      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 pb-8 pt-5 sm:px-8 sm:pt-7">
+    <main className="desk flex min-h-[100dvh] flex-col">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1000px] flex-1 flex-col px-4 pb-12 pt-5 sm:px-6 sm:pt-7">
         <header className="flex items-center justify-between gap-4">
           <div className="flex items-baseline gap-2" aria-label={t.common.wordmark}>
             <span className="text-[19px] font-bold leading-none tracking-[-0.03em] text-ink">

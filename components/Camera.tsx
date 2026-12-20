@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import BillSheet from "@/components/BillSheet";
 import type { Dictionary, Lang } from "@/lib/i18n";
 
 type Props = {
@@ -59,7 +60,7 @@ function GalleryIcon({ className = "" }: { className?: string }) {
 
 function LockIcon() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-3.5 w-3.5">
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-3.5 w-3.5 shrink-0">
       <rect
         x="3.2"
         y="7"
@@ -104,130 +105,134 @@ export default function Camera({ lang, t, onFile }: Props) {
   ];
 
   return (
-    <section className="flex w-full flex-1 flex-col items-center justify-center py-6 sm:py-10">
-      <div className="w-full max-w-[340px]">
-        <div className="relative aspect-[4/4.85] w-full border-[1.5px] border-dashed border-ink/35 bg-paper/60 px-5 py-5 shadow-[0_18px_36px_-30px_rgba(18,35,58,0.45)] sm:px-6 sm:py-6">
-          <span
-            aria-hidden="true"
-            className="absolute -left-px -top-px h-4 w-4 border-l-2 border-t-2 border-red"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute -right-px -top-px h-4 w-4 border-r-2 border-t-2 border-red"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute -bottom-px -left-px h-4 w-4 border-b-2 border-l-2 border-red"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute -bottom-px -right-px h-4 w-4 border-b-2 border-r-2 border-red"
-          />
+    <section className="flex w-full flex-1 flex-col items-center justify-center py-5 sm:py-8">
+      <div className="w-full max-w-[430px]">
+        <BillSheet>
+          <div className="p-4 sm:p-6">
+            <div className="relative aspect-[4/4.55] w-full border border-dashed border-ink/30 bg-paper/35 px-4 py-4 sm:px-5 sm:py-5">
+              <span
+                aria-hidden="true"
+                className="absolute -left-px -top-px h-3.5 w-3.5 border-l-2 border-t-2 border-red"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -right-px -top-px h-3.5 w-3.5 border-r-2 border-t-2 border-red"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-px -left-px h-3.5 w-3.5 border-b-2 border-l-2 border-red"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-px -right-px h-3.5 w-3.5 border-b-2 border-r-2 border-red"
+              />
 
-          <div className="flex h-full flex-col justify-between" aria-hidden="true">
-            <div>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-grey">
-                    {t.camera.frameKicker}
-                  </p>
-                  <div className="mt-2.5 h-[5px] w-[58%] bg-ink/15" />
-                  <div className="mt-1.5 h-[3px] w-[36%] bg-ink/10" />
-                </div>
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-ink/10">
-                  <div className="h-4 w-4 border border-ink/15" />
-                </div>
-              </div>
-
-              <div className="mt-5 space-y-2">
-                {seedLines.map((line, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center justify-between gap-3"
-                  >
-                    <div
-                      className={`h-[3px] ${line.w} ${
-                        line.bold ? "bg-ink/15" : "bg-ink/10"
-                      }`}
-                    />
-                    <div className="h-[3px] w-8 bg-ink/10" />
+              <div className="flex h-full flex-col justify-between">
+                <div aria-hidden="true">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <p className="eyebrow">{t.camera.frameKicker}</p>
+                      <div className="mt-3 h-[5px] w-[58%] bg-ink/15" />
+                      <div className="mt-1.5 h-[3px] w-[36%] bg-ink/10" />
+                    </div>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-ink/10">
+                      <div className="h-4 w-4 border border-ink/15" />
+                    </div>
                   </div>
-                ))}
-              </div>
-            </div>
 
-            <div className="flex flex-col items-center text-center">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 bg-paper text-ink">
-                <CameraIcon className="h-6 w-6" />
-              </span>
-              <h1
-                lang={lang}
-                className={
-                  isUr
-                    ? "urdu mt-2 max-w-[250px] text-[26px] font-bold text-ink sm:text-[30px]"
-                    : "mt-3 max-w-[250px] text-[28px] font-bold leading-[1.08] tracking-[-0.04em] text-ink sm:text-[32px]"
-                }
-              >
-                {t.camera.title}
-              </h1>
-            </div>
+                  <div className="mt-4 space-y-2">
+                    {seedLines.map((line, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between gap-3"
+                      >
+                        <div
+                          className={`h-[3px] ${line.w} ${
+                            line.bold ? "bg-ink/15" : "bg-ink/10"
+                          }`}
+                        />
+                        <div className="h-[3px] w-8 bg-ink/10" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
 
-            <div>
-              <div className="flex items-center justify-between gap-3 border-t border-ink/15 pt-2.5">
-                <div className="h-[4px] w-20 bg-ink/20" />
-                <div className="h-[4px] w-14 bg-red/35" />
-              </div>
-              <div className="mt-2 flex items-center justify-between gap-3">
-                <div className="h-[3px] w-28 bg-ink/10" />
-                <div className="h-[3px] w-10 bg-ink/10" />
+                <div className="flex flex-col items-center text-center">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 bg-paper text-ink">
+                    <CameraIcon className="h-6 w-6" />
+                  </span>
+                  <h1
+                    lang={lang}
+                    className={
+                      isUr
+                        ? "urdu mt-2 max-w-[250px] text-[26px] font-bold text-ink sm:text-[30px]"
+                        : "mt-3 max-w-[250px] text-[28px] font-bold leading-[1.08] tracking-[-0.04em] text-ink sm:text-[30px]"
+                    }
+                  >
+                    {t.camera.title}
+                  </h1>
+                </div>
+
+                <div aria-hidden="true">
+                  <div className="flex items-center justify-between gap-3 border-t border-ink/15 pt-2.5">
+                    <div className="h-[4px] w-20 bg-ink/20" />
+                    <div className="h-[4px] w-14 bg-red/35" />
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-3">
+                    <div className="h-[3px] w-28 bg-ink/10" />
+                    <div className="h-[3px] w-10 bg-ink/10" />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            className="btn btn-primary px-3"
-            onClick={() => cameraRef.current?.click()}
-          >
-            <CameraIcon className="h-[19px] w-[19px] shrink-0" />
-            <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>
-              {t.camera.camera}
-            </span>
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary px-3"
-            onClick={() => galleryRef.current?.click()}
-          >
-            <GalleryIcon className="h-[19px] w-[19px] shrink-0" />
-            <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>
-              {t.camera.gallery}
-            </span>
-          </button>
-        </div>
+          <div className="border-t border-dotted border-ink/25 px-4 pb-4 pt-4 sm:px-6 sm:pb-5 sm:pt-5">
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                className="btn btn-primary px-3"
+                onClick={() => cameraRef.current?.click()}
+              >
+                <CameraIcon className="h-[19px] w-[19px] shrink-0" />
+                <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>
+                  {t.camera.camera}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary px-3"
+                onClick={() => galleryRef.current?.click()}
+              >
+                <GalleryIcon className="h-[19px] w-[19px] shrink-0" />
+                <span lang={lang} className={isUr ? "font-urdu text-[15px] leading-[1.7]" : ""}>
+                  {t.camera.gallery}
+                </span>
+              </button>
+            </div>
 
-        <p
-          lang={lang}
-          className={`mt-4 flex items-center justify-center gap-2 text-center text-[12.5px] text-grey ${
-            isUr ? "font-urdu text-[13px] leading-[1.9]" : "leading-5"
-          }`}
-        >
-          <LockIcon />
-          <span>{t.camera.privacy}</span>
-        </p>
-        {invalid ? (
-          <p
-            role="alert"
-            lang={lang}
-            className={`mt-1 text-center text-[12px] text-red ${
-              isUr ? "font-urdu leading-[1.9]" : ""
-            }`}
-          >
-            {t.camera.invalidImage}
-          </p>
-        ) : null}
+            <p
+              lang={lang}
+              className={`mt-4 flex items-center justify-center gap-2 text-center text-[12.5px] text-grey ${
+                isUr ? "font-urdu text-[13px] leading-[1.9]" : "leading-5"
+              }`}
+            >
+              <LockIcon />
+              <span>{t.camera.privacy}</span>
+            </p>
+            {invalid ? (
+              <p
+                role="alert"
+                lang={lang}
+                className={`mt-1 text-center text-[12px] text-red ${
+                  isUr ? "font-urdu leading-[1.9]" : ""
+                }`}
+              >
+                {t.camera.invalidImage}
+              </p>
+            ) : null}
+          </div>
+        </BillSheet>
       </div>
 
       <input

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import BillSheet from "@/components/BillSheet";
 import type { AuditResult } from "@/lib/audit";
 import { buildComplaint } from "@/lib/complaint";
 import { formatRs } from "@/lib/format";
@@ -153,63 +154,58 @@ export default function Complaint({ lang, t, bill, audit, onReset }: Props) {
   const noticeFailed = notice === "copyFailed" || notice === "cardFailed";
 
   return (
-    <section className="fade-150 w-full flex-1 py-4 sm:py-7">
-      <div className="mx-auto w-full max-w-2xl">
-        <p className="eyebrow flex items-center gap-2">
-          <span aria-hidden="true" className="inline-block h-[6px] w-[6px] bg-red" />
-          {t.complaint.kicker}
-        </p>
-        <div className="mt-1 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-          <h1
-            lang={lang}
-            className={
-              isUr
-                ? "urdu text-right text-[28px] font-bold leading-[1.9] text-ink sm:text-[36px]"
-                : "text-[28px] font-bold leading-[1.08] tracking-[-0.04em] text-ink sm:text-[36px]"
-            }
-          >
-            {t.complaint.title}
-          </h1>
-          <p className="tnum text-[13px] font-semibold text-red">
-            {formatRs(audit.overcharge)}
-          </p>
-        </div>
-        <p
-          lang={lang}
-          className={`mt-1 text-[12.5px] text-grey ${
-            isUr ? "urdu text-right text-[13px] leading-[1.9]" : "leading-5"
-          }`}
-        >
-          {t.complaint.hint}
-        </p>
-
-        <article className="card relative mt-5 overflow-hidden">
-          <span aria-hidden="true" className="absolute bottom-0 left-0 top-0 w-[3px] bg-red" />
-          <div className="flex items-center justify-between gap-3 border-b border-rule bg-[#f7f1e6]/70 px-5 py-3 sm:px-7">
-            <p className="eyebrow text-[9px] tracking-[0.17em]">{t.complaint.kicker}</p>
-            <p className="tnum text-[11px] font-semibold text-ink/55">
-              {formatRs(audit.overcharge)}
+    <section className="fade-150 w-full flex-1 py-5 sm:py-8">
+      <div className="mx-auto w-full max-w-[700px]">
+        <BillSheet>
+          <div className="px-5 pt-5 sm:px-8 sm:pt-7">
+            <p className="eyebrow flex items-center gap-2">
+              <span aria-hidden="true" className="inline-block h-[6px] w-[6px] bg-red" />
+              {t.complaint.kicker}
             </p>
-          </div>
-          <div className="px-5 py-6 sm:px-8 sm:py-8">
+            <div className="mt-1 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+              <h1 lang={lang} className={isUr ? "page-title-ur" : "page-title"}>
+                {t.complaint.title}
+              </h1>
+              <p className="tnum pb-1 text-[14px] font-semibold text-red">
+                {formatRs(audit.overcharge)}
+              </p>
+            </div>
             <p
               lang={lang}
-              dir={isUr ? "rtl" : "ltr"}
-              className={
-                isUr
-                  ? "urdu select-text text-right text-[16px] leading-[2.05] text-ink sm:text-[17px]"
-                  : "select-text text-[15px] leading-[1.72] text-ink sm:text-[16.5px]"
-              }
+              className={`mt-1 text-[12.5px] text-grey ${
+                isUr ? "urdu text-right text-[13px] leading-[1.9]" : "leading-5"
+              }`}
             >
-              {text}
+              {t.complaint.hint}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule px-5 py-3 text-[11px] text-grey sm:px-7">
+
+          <div className="mt-4 border-t border-dotted border-ink/20 px-5 py-5 sm:px-8 sm:py-7">
+            <div
+              className={`relative ${
+                isUr ? "border-r-2 border-red/60 pr-4" : "border-l-2 border-red/60 pl-4"
+              }`}
+            >
+              <p
+                lang={lang}
+                dir={isUr ? "rtl" : "ltr"}
+                className={
+                  isUr
+                    ? "urdu select-text text-right text-[16px] leading-[2.05] text-ink sm:text-[17px]"
+                    : "select-text text-[15px] leading-[1.72] text-ink sm:text-[16.5px]"
+                }
+              >
+                {text}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-dotted border-ink/20 px-5 py-3 text-[11px] text-grey sm:px-8">
             <span className="tnum">{bill.meter_no}</span>
-            <span aria-hidden="true" className="h-3 w-px bg-rule" />
+            <span aria-hidden="true" className="h-3 w-px bg-ink/15" />
             <span className="tnum">{formatRs(audit.overcharge)}</span>
           </div>
-        </article>
+        </BillSheet>
 
         <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <a

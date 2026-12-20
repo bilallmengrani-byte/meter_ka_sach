@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import BillSheet from "@/components/BillSheet";
 import { formatNumber, formatRate, formatRs } from "@/lib/format";
 import type { Dictionary, Lang } from "@/lib/i18n";
 import type { BillDocument, ReadResponse } from "@/lib/schema";
@@ -235,34 +236,34 @@ export default function Reading({
 
   return (
     <section
-      className={`w-full flex-1 py-4 sm:py-8 ${firstRun ? "screen-enter" : "fade-150"}`}
+      className={`w-full flex-1 py-5 sm:py-8 ${firstRun ? "screen-enter" : "fade-150"}`}
       aria-busy="true"
     >
-      <div className="mx-auto w-full max-w-4xl">
-        <p className="eyebrow flex items-center gap-2">
-          <span aria-hidden="true" className="inline-block h-[6px] w-[6px] bg-red" />
-          {t.verdict.kicker}
-        </p>
-        <h1
-          lang={lang}
-          className={
-            isUr
-              ? "urdu mt-1 text-right text-[28px] font-bold leading-[1.9] text-ink sm:text-[36px]"
-              : "mt-2 text-[28px] font-bold leading-[1.08] tracking-[-0.04em] text-ink sm:text-[38px]"
-          }
-        >
-          {t.reading.title}
-        </h1>
-        <p
-          lang={lang}
-          className={`mt-0.5 text-[12.5px] text-grey ${
-            isUr ? "urdu text-right text-[13px] leading-[1.9]" : ""
-          }`}
-        >
-          {t.reading.note}
-        </p>
+      <div className="mx-auto w-full max-w-[860px]">
+        <BillSheet>
+          <div className="px-5 pt-5 sm:px-8 sm:pt-7">
+            <p className="eyebrow flex items-center gap-2">
+              <span aria-hidden="true" className="inline-block h-[6px] w-[6px] bg-red" />
+              {t.verdict.kicker}
+            </p>
+            <h1
+              lang={lang}
+              className={isUr ? "page-title-ur mt-1" : "page-title mt-2"}
+            >
+              {t.reading.title}
+            </h1>
+            <p
+              lang={lang}
+              className={`mt-1 text-[12.5px] text-grey ${
+                isUr ? "urdu text-right text-[13px] leading-[1.9]" : ""
+              }`}
+            >
+              {t.reading.note}
+            </p>
+          </div>
 
-        <div className="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(124px,0.82fr)] items-center gap-3 sm:mt-7 sm:grid-cols-[minmax(0,1fr)_230px] sm:gap-10">
+          <div className="mt-4 border-t border-dotted border-ink/20 px-5 py-5 sm:px-8 sm:py-6">
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(132px,0.8fr)] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_260px] sm:gap-10">
           <div className="flex justify-center sm:justify-start">
             <div className="photo-tilt relative w-full max-w-[176px] border border-ink/10 bg-white p-1.5 shadow-paper sm:max-w-[330px] sm:p-2">
               <div ref={imageBoxRef} className="relative">
@@ -281,32 +282,32 @@ export default function Reading({
           </div>
 
           <div className="min-w-0">
-            <p className="eyebrow mb-2 hidden text-[9px] tracking-[0.17em] sm:block">
+            <p className="eyebrow mb-1 hidden sm:block">
               {t.reading.figures}
             </p>
-            <div className="flex flex-col gap-2">
+            <div className="border-t border-dotted border-ink/20">
               {labels.map((label, index) => (
                 <div
                   key={index}
                   ref={(node) => {
                     slotRefs.current[index] = node;
                   }}
-                  className="relative flex min-h-[44px] items-center justify-between gap-2 border border-rule bg-paper/90 px-2.5 py-2 sm:min-h-[52px] sm:px-3.5"
+                  className="relative flex min-h-[46px] items-center justify-between gap-2 border-b border-dotted border-ink/20 py-2 sm:min-h-[54px] sm:py-2.5"
                 >
                   <div className="min-w-0">
                     <p
                       dir={isUr ? "rtl" : undefined}
                       className={
                         isUr
-                          ? "font-urdu text-[11px] leading-[1.7] text-grey"
-                          : "text-[8.5px] font-bold uppercase leading-none tracking-[0.14em] text-grey sm:text-[9px]"
+                          ? "font-urdu text-[11.5px] leading-[1.75] text-grey"
+                          : "eyebrow"
                       }
                     >
                       {label}
                     </p>
                     <p
                       dir="ltr"
-                      className={`tnum mt-1.5 truncate text-[12.5px] font-semibold leading-none sm:mt-2 sm:text-[15.5px] ${
+                      className={`tnum mt-1 truncate text-[14px] font-semibold leading-none sm:mt-1.5 sm:text-[17px] ${
                         values[index] === null
                           ? "text-ink/25"
                           : firstRun && !reduced
@@ -331,13 +332,14 @@ export default function Reading({
               ))}
             </div>
           </div>
-        </div>
+            </div>
+          </div>
 
-        <div
-          className="mt-6 border-t border-rule pt-4 sm:mt-8"
-          role="status"
-          aria-live="polite"
-        >
+          <div
+            className="border-t border-dotted border-ink/20 px-5 py-4 sm:px-8 sm:py-5"
+            role="status"
+            aria-live="polite"
+          >
           <ul className="grid grid-cols-1 gap-x-8 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {t.reading.steps.map((step, index) => {
               const done = tickCount > index;
@@ -359,8 +361,9 @@ export default function Reading({
                 </li>
               );
             })}
-          </ul>
-        </div>
+            </ul>
+          </div>
+        </BillSheet>
       </div>
 
       {peelItems.length > 0 ? (
