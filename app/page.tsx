@@ -5,6 +5,7 @@ import Camera from "@/components/Camera";
 import Complaint from "@/components/Complaint";
 import CouldNotRead from "@/components/CouldNotRead";
 import LanguageToggle from "@/components/LanguageToggle";
+import Opening from "@/components/Opening";
 import Reading from "@/components/Reading";
 import Verdict from "@/components/Verdict";
 import { auditBill, type AuditResult } from "@/lib/audit";
@@ -49,6 +50,7 @@ export default function Home() {
   });
   const [firstRun, setFirstRun] = useState(true);
   const [soundOn, setSoundOn] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
 
   const t = dictionaries[lang];
   const previewUrlRef = useRef<string | null>(null);
@@ -86,6 +88,10 @@ export default function Home() {
     } catch {
       // The choice still applies for this visit.
     }
+  }, []);
+
+  const finishIntro = useCallback(() => {
+    setShowIntro(false);
   }, []);
 
   const resetToCamera = useCallback(() => {
@@ -169,6 +175,9 @@ export default function Home() {
 
   return (
     <main className="desk flex min-h-[100dvh] flex-col">
+      {showIntro ? (
+        <Opening lang={lang} t={t} onFile={handleFile} onFinish={finishIntro} />
+      ) : null}
       <div className="relative z-10 mx-auto flex w-full max-w-[1000px] flex-1 flex-col px-4 pb-12 pt-5 sm:px-6 sm:pt-7">
         <header className="flex items-center justify-between gap-4">
           <div className="flex items-baseline gap-2" aria-label={t.common.wordmark}>

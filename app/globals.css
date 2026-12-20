@@ -501,7 +501,236 @@ input:focus-visible {
   animation: card-shake 180ms ease-out 310ms both;
 }
 
+/* ------------------------------------------------------------------
+   Opening title card. The intro is the one sequence allowed to run
+   past 800ms. It is all CSS keyframes: line 0-300ms, sheet lands by
+   700ms, wordmark wipes 700-1000ms, tagline fades, buttons rise by
+   1300ms. Buttons become tappable at 900ms in Opening.tsx.
+   ------------------------------------------------------------------ */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.75rem 1.25rem;
+  overflow-y: auto;
+  background-color: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.intro-leave {
+  animation: intro-fade-out 150ms ease-out both;
+  pointer-events: none;
+}
+
+.intro-inner {
+  display: flex;
+  width: 100%;
+  max-width: 400px;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.intro-line {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background-color: var(--red);
+  transform-origin: 0 50%;
+  animation: intro-line-draw 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  will-change: transform;
+}
+
+.intro-wordmark {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 1.75rem;
+  overflow: hidden;
+}
+
+.intro-wordmark-inner {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  animation: intro-wipe 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 700ms both;
+  will-change: transform;
+}
+
+.intro-wordmark-text {
+  font-family: var(--font-inter), Inter, Arial, sans-serif;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  color: var(--paper);
+  white-space: nowrap;
+}
+
+.intro-wordmark-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  background-color: var(--red);
+  transform: translateY(-2px);
+}
+
+.intro-tagline {
+  margin-top: 0.15rem;
+  font-family: var(--font-urdu), "Noto Nastaliq Urdu", serif;
+  font-size: 19px;
+  line-height: 1.9;
+  color: rgba(250, 246, 239, 0.72);
+  text-align: left;
+  animation: intro-tagline-in 300ms ease-out 850ms both;
+  will-change: opacity;
+}
+
+.intro-sheet {
+  margin-top: 2rem;
+  transform-origin: 50% 100%;
+  animation: intro-sheet-land 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 100ms both;
+  will-change: transform, opacity, filter;
+}
+
+.intro-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  animation: intro-btn-rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 780ms both;
+  will-change: transform, opacity;
+}
+
+.intro-btn-primary {
+  border-color: var(--paper);
+  background-color: var(--paper);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.intro-btn-primary:hover:not(:disabled),
+.intro-btn-primary:active:not(:disabled) {
+  background-color: #fffdf8;
+}
+
+.intro-btn-secondary {
+  border-color: rgba(250, 246, 239, 0.4);
+  background-color: transparent;
+  color: var(--paper);
+}
+
+.intro-btn-secondary:hover:not(:disabled),
+.intro-btn-secondary:active:not(:disabled) {
+  border-color: rgba(250, 246, 239, 0.75);
+  background-color: rgba(250, 246, 239, 0.08);
+}
+
+.intro-error {
+  margin-top: 0.6rem;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(250, 246, 239, 0.85);
+}
+
+/* Later visits in the same tab: no staged motion, only the 150ms fade. */
+.intro-quick .intro-line,
+.intro-quick .intro-wordmark-inner,
+.intro-quick .intro-tagline,
+.intro-quick .intro-sheet,
+.intro-quick .intro-actions {
+  animation: none !important;
+}
+
+/* The head script sets this before first paint on later visits. */
+html[data-intro-seen] .intro {
+  animation: intro-fade-out 150ms ease-out both;
+  pointer-events: none;
+}
+
+html[data-intro-seen] .intro .intro-line,
+html[data-intro-seen] .intro .intro-wordmark-inner,
+html[data-intro-seen] .intro .intro-tagline,
+html[data-intro-seen] .intro .intro-sheet,
+html[data-intro-seen] .intro .intro-actions {
+  animation: none !important;
+}
+
+@keyframes intro-line-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes intro-sheet-land {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 110px, 0) rotate(-3.5deg) scale(0.96);
+    filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0));
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: drop-shadow(0 22px 20px rgba(0, 0, 0, 0.4));
+  }
+}
+
+@keyframes intro-wipe {
+  from {
+    transform: translate3d(-104%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes intro-tagline-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-btn-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes intro-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none !important;
+  }
+
   *,
   *::before,
   *::after {

@@ -33,6 +33,14 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ur" dir="ltr" className={`${inter.variable} ${urdu.variable}`}>
+      <head>
+        {/* Runs before first paint so later visits only see the 150ms fade. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(window.sessionStorage.getItem('mks-intro-seen')==='1'){document.documentElement.setAttribute('data-intro-seen','1');}}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );
